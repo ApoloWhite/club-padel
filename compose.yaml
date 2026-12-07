@@ -32,6 +32,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DATOS_DEMO: ${DATOS_DEMO:-false}
+      CARGA_SOCIOS: ${CARGA_SOCIOS:-0}
     ports:
       - "8080:8080"
 

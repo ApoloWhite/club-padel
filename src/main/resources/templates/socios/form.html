@@ -81,7 +81,7 @@
 
         <h2>Estado</h2>
         <div class="tarjeta">
-            <form onsubmit="return confirm('¿Dar de baja a este socio?')" th:if="${socio.activo()}" method="post" th:action="@{/admin/socios/{id}/baja(id=${socio.idSocio()})}">
+            <form data-confirmar="¿Dar de baja a este socio?" th:if="${socio.activo()}" method="post" th:action="@{/admin/socios/{id}/baja(id=${socio.idSocio()})}">
                 <p>Al darlo de baja ya no puede iniciar sesión. Sus datos y su historial se conservan.</p>
                 <button class="boton peligro" type="submit">Dar de baja</button>
             </form>

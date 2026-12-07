@@ -16,9 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 class UsuarioDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarios;
+    private final IntentosDeIngreso intentos;
 
-    UsuarioDetailsService(UsuarioRepository usuarios) {
+    UsuarioDetailsService(UsuarioRepository usuarios, IntentosDeIngreso intentos) {
         this.usuarios = usuarios;
+        this.intentos = intentos;
     }
 
     @Override
@@ -30,6 +32,8 @@ class UsuarioDetailsService implements UserDetailsService {
                 .password(usuario.getContrasena())
                 .roles(usuario.getRol().name())
                 .disabled(!usuario.isActivo())
+                // Bloqueada por demasiados intentos: Spring la rechaza ANTES de mirar la contraseña
+                .accountLocked(intentos.estaBloqueado(usuario.getEmail()))
                 .build();
     }
 }

@@ -327,3 +327,54 @@ Además:
 - los formularios tienen CSRF;
 - los secretos están fuera del código;
 - la base solo acepta conexiones desde la propia computadora (`127.0.0.1`).
+
+
+## 5.6 Endurecimiento de la seguridad
+
+### Freno a quien prueba contraseñas: `IntentosDeIngreso`
+Sin límite, un programa puede probar miles de contraseñas por minuto ("fuerza bruta"). `usuarios/internal/IntentosDeIngreso.java` cuenta los fallos **por email**:
+- 5 fallos seguidos → la cuenta queda bloqueada 15 minutos;
+- entrar bien borra los fallos;
+- se guarda en memoria (`ConcurrentHashMap`) y usa el `Clock`, así las pruebas pueden "adelantar el reloj".
+
+```java
+registros.compute(clave(email), (k, r) -> {          // compute es atómico: dos intentos a la vez no se pisan
+    int fallos = (r == null || vencido(r, ahora)) ? 1 : r.fallos() + 1;
+    return new Registro(fallos, fallos >= MAXIMO_FALLOS ? ahora.plus(BLOQUEO) : null);
+});
+```
+
+Cómo se conecta con Spring Security:
+1. `UsuarioDetailsService` marca la cuenta con `.accountLocked(intentos.estaBloqueado(email))`. Spring rechaza una cuenta bloqueada **antes** de mirar la contraseña, así que ni la correcta sirve.
+2. En `ConfiguracionSeguridad`, el `failureHandler` cuenta el fallo si fue `BadCredentialsException` (contraseña mala o email inexistente: Spring no distingue, para no revelar qué emails existen). Si fue `LockedException`, manda a `/login?bloqueado`.
+3. El `successHandler` borra los fallos y manda a `/`.
+
+Contra: alguien podría bloquear a propósito la cuenta de otro, probando 5 veces con su email. Por eso el bloqueo es corto (15 minutos) y se libera solo.
+
+### Política de seguridad de contenido (CSP)
+```java
+.contentSecurityPolicy(csp -> csp.policyDirectives(
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        + "img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"))
+```
+Le dice al navegador: "solo ejecutá scripts que vengan de archivos de este sitio". Si alguien lograra meter `<script>robar()</script>` en un nombre de socio, el navegador **no lo ejecutaría**. Para que esto funcione, **no puede haber JavaScript escrito dentro del HTML**:
+- `onchange="this.form.submit()"` pasó a ser `data-autoenviar`;
+- `onsubmit="return confirm('…')"` pasó a ser `data-confirmar="…"`;
+- los dos manejan `static/js/app.js`, que se carga en todas las páginas;
+- el script de la cancha pasó a `static/js/cancha.js`.
+
+`frame-ancestors 'none'` impide que otro sitio muestre el nuestro dentro de un marco invisible para engañar al usuario (*clickjacking*).
+
+### Cookie de sesión
+En `application.properties`:
+- `http-only=true`: JavaScript no puede leer la cookie. Si hubiera un script malicioso, no podría robar la sesión;
+- `same-site=lax`: la cookie no viaja en formularios enviados desde otros sitios (refuerza el CSRF);
+- `timeout=30m`: la sesión se cierra sola si no se usa.
+
+### Las pruebas: `SeguridadTest`
+Prueba por HTTP, con `MockMvc`, lo que intentaría un atacante:
+- sin sesión, todo lleva al login;
+- cada rol solo entra a lo suyo (un socio en `/admin/socios` recibe 403);
+- un POST sin token CSRF se rechaza;
+- las cabeceras de seguridad están;
+- 5 fallos bloquean, incluso con la clave correcta, y a los 16 minutos se desbloquea.

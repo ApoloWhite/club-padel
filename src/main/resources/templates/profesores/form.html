@@ -115,7 +115,7 @@
 
         <h2>Estado</h2>
         <div class="tarjeta">
-            <form onsubmit="return confirm('¿Dar de baja a este profesor?')" th:if="${profesor.activo()}" method="post" th:action="@{/admin/profesores/{id}/baja(id=${profesor.idProfesor()})}">
+            <form data-confirmar="¿Dar de baja a este profesor?" th:if="${profesor.activo()}" method="post" th:action="@{/admin/profesores/{id}/baja(id=${profesor.idProfesor()})}">
                 <button class="boton peligro" type="submit">Dar de baja</button>
             </form>
             <form th:unless="${profesor.activo()}" method="post" th:action="@{/admin/profesores/{id}/reactivar(id=${profesor.idProfesor()})}">

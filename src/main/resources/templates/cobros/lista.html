@@ -19,11 +19,11 @@
             <input type="search" name="q" th:value="${q}" placeholder="Socio, plan o N.º de cobro" aria-label="Buscar">
         </div>
         <div class="chips">
-            <label class="chip"><input type="radio" name="estado" value="todos" th:checked="${estado == 'todos'}" onchange="this.form.submit()"><span>Todos</span></label>
-            <label class="chip"><input type="radio" name="estado" value="saldo" th:checked="${estado == 'saldo'}" onchange="this.form.submit()"><span>Con saldo</span></label>
-            <label class="chip"><input type="radio" name="estado" value="vencidas" th:checked="${estado == 'vencidas'}" onchange="this.form.submit()"><span th:text="${'Vencidas (' + cuotasVencidas + ')'}">Vencidas</span></label>
-            <label class="chip"><input type="radio" name="estado" value="pagados" th:checked="${estado == 'pagados'}" onchange="this.form.submit()"><span>Pagados</span></label>
-            <label class="chip"><input type="radio" name="estado" value="anulados" th:checked="${estado == 'anulados'}" onchange="this.form.submit()"><span>Anulados</span></label>
+            <label class="chip"><input type="radio" name="estado" value="todos" th:checked="${estado == 'todos'}" data-autoenviar><span>Todos</span></label>
+            <label class="chip"><input type="radio" name="estado" value="saldo" th:checked="${estado == 'saldo'}" data-autoenviar><span>Con saldo</span></label>
+            <label class="chip"><input type="radio" name="estado" value="vencidas" th:checked="${estado == 'vencidas'}" data-autoenviar><span th:text="${'Vencidas (' + cuotasVencidas + ')'}">Vencidas</span></label>
+            <label class="chip"><input type="radio" name="estado" value="pagados" th:checked="${estado == 'pagados'}" data-autoenviar><span>Pagados</span></label>
+            <label class="chip"><input type="radio" name="estado" value="anulados" th:checked="${estado == 'anulados'}" data-autoenviar><span>Anulados</span></label>
         </div>
         <button class="boton secundario" type="submit">Buscar</button>
     </form>

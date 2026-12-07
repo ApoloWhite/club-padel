@@ -43,7 +43,7 @@
 
     <th:block th:unless="${cobro.anulado()}">
         <h2>Anular</h2>
-        <form onsubmit="return confirm('¿Anular este cobro? Se anula también el plan del socio.')" class="tarjeta" method="post" th:action="@{/admin/cobros/{c}/anular(c=${cobro.codigoCobro()})}">
+        <form data-confirmar="¿Anular este cobro? Se anula también el plan del socio." class="tarjeta" method="post" th:action="@{/admin/cobros/{c}/anular(c=${cobro.codigoCobro()})}">
             <p>Se anula el cobro y el plan del socio. Las reservas que tenga pendientes con ese plan se cancelan solas.</p>
             <button class="boton peligro" type="submit">Anular cobro</button>
         </form>

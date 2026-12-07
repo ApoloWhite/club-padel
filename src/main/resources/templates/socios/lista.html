@@ -19,14 +19,14 @@
             <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
             <input type="search" name="q" th:value="${q}" placeholder="Nombre, apellido o DNI" aria-label="Buscar" autofocus>
         </div>
-        <select name="categoria" aria-label="Categoría" onchange="this.form.submit()">
+        <select name="categoria" aria-label="Categoría" data-autoenviar>
             <option value="">Todas las categorías</option>
             <option th:each="c : ${categorias}" th:value="${c.idCategoria()}" th:selected="${c.idCategoria() == categoria}" th:text="${c.nombre()}">Cuarta</option>
         </select>
         <div class="chips">
-            <label class="chip"><input type="radio" name="estado" value="activos" th:checked="${estado == 'activos'}" onchange="this.form.submit()"><span>Activos</span></label>
-            <label class="chip"><input type="radio" name="estado" value="baja" th:checked="${estado == 'baja'}" onchange="this.form.submit()"><span>De baja</span></label>
-            <label class="chip"><input type="radio" name="estado" value="todos" th:checked="${estado == 'todos'}" onchange="this.form.submit()"><span>Todos</span></label>
+            <label class="chip"><input type="radio" name="estado" value="activos" th:checked="${estado == 'activos'}" data-autoenviar><span>Activos</span></label>
+            <label class="chip"><input type="radio" name="estado" value="baja" th:checked="${estado == 'baja'}" data-autoenviar><span>De baja</span></label>
+            <label class="chip"><input type="radio" name="estado" value="todos" th:checked="${estado == 'todos'}" data-autoenviar><span>Todos</span></label>
         </div>
         <button class="boton secundario" type="submit">Buscar</button>
         <a class="boton fantasma" th:href="@{/admin/socios}" th:if="${q != null and !q.isBlank() or categoria != null or estado != 'activos'}">Limpiar</a>

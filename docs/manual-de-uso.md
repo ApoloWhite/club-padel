@@ -43,6 +43,8 @@ Abrí **<http://localhost:8080>** en el navegador.
 
 Ingresá con el email y la contraseña de `ADMIN_EMAIL` y `ADMIN_PASSWORD` de tu `.env`. Al entrar, cada persona va directo a su pantalla según su rol.
 
+**Por seguridad, después de 5 contraseñas equivocadas seguidas, esa cuenta queda bloqueada 15 minutos** (aunque después se escriba la correcta). Pasado ese tiempo se desbloquea sola. Si alguien se olvidó la clave, el admin le pone una nueva desde **Editar → Cambiar contraseña**. Si no se usa, la sesión se cierra sola a los 30 minutos.
+
 ## 2. Puesta en marcha del club (administrador)
 
 Hacelo **en este orden**, porque cada paso necesita el anterior:

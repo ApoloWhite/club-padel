@@ -13,6 +13,7 @@ Sistema web para administrar un club de pádel:
 
 > ¿Cómo se prende y se apaga? Paso a paso en [docs/levantar-y-apagar.md](docs/levantar-y-apagar.md).
 > ¿Cómo se sube a GitHub sin las claves? [docs/git.md](docs/git.md).
+> Pruebas con muchos usuarios a la vez: [docs/pruebas-de-carga.md](docs/pruebas-de-carga.md).
 > ¿Querés entender cómo está hecho y poder hacerlo vos solo? Empezá por la guía: [docs/guia/README.md](docs/guia/README.md).
 > ¿Cómo se usa día a día? [docs/manual-de-uso.md](docs/manual-de-uso.md).
 > El modelo de datos está en [docs/modelo-er.md](docs/modelo-er.md).

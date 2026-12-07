@@ -13,6 +13,7 @@
             <h1 style="font-size:1.3rem;margin-bottom:1rem">Ingresar</h1>
             <div class="error" th:if="${param.error}"><p>Email o contraseña incorrectos, o la cuenta está dada de baja.</p></div>
             <div class="mensaje" th:if="${param.salio}"><p>Cerraste la sesión.</p></div>
+            <div class="error" th:if="${param.bloqueado}"><p>Demasiados intentos fallidos. Por seguridad, esperá 15 minutos y volvé a probar.</p></div>
             <!-- th:action agrega solo el token CSRF que pide Spring Security -->
             <form th:action="@{/login}" method="post">
                 <div class="campo">

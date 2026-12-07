@@ -14,8 +14,8 @@
             <a class="boton chico secundario" th:href="@{/clases(fecha=${fecha.minusDays(1)}, profesor=${idProfesor})}" aria-label="Día anterior"><svg th:replace="~{fragmentos :: icono('izquierda')}"></svg></a>
             <a class="boton chico" th:classappend="${fecha != hoy} ? 'secundario'" th:href="@{/clases(profesor=${idProfesor})}">Hoy</a>
             <a class="boton chico secundario" th:href="@{/clases(fecha=${fecha.plusDays(1)}, profesor=${idProfesor})}" aria-label="Día siguiente"><svg th:replace="~{fragmentos :: icono('derecha')}"></svg></a>
-            <input type="date" name="fecha" th:value="${fecha}" onchange="this.form.submit()" aria-label="Elegir fecha">
-            <select name="profesor" th:if="${!esProfesor}" onchange="this.form.submit()" aria-label="Profesor">
+            <input type="date" name="fecha" th:value="${fecha}" data-autoenviar aria-label="Elegir fecha">
+            <select name="profesor" th:if="${!esProfesor}" data-autoenviar aria-label="Profesor">
                 <option value="">Todos los profesores</option>
                 <option th:each="p : ${profesores}" th:value="${p.idProfesor()}" th:selected="${p.idProfesor() == idProfesor}" th:text="${p.nombreCompleto()}">Lucía</option>
             </select>

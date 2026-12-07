@@ -1,0 +1,32 @@
+# Entorno APARTE para las pruebas de carga: otra base, otro puerto (8081).
+# No toca tu base de desarrollo ni tus datos de demo.
+#   docker compose -f carga/compose.yaml -p padel-carga up --build -d
+#   docker compose -f carga/compose.yaml -p padel-carga down -v      (al terminar: borra todo)
+# Las claves de acá son de prueba y solo se puede entrar desde esta computadora (127.0.0.1).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: padel
+      POSTGRES_USER: padel
+      POSTGRES_PASSWORD: carga-solo-pruebas
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U padel -d padel"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: ..
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: carga-solo-pruebas
+      ADMIN_EMAIL: admin@carga.com
+      ADMIN_PASSWORD: admin-carga-12345
+      DATOS_DEMO: "true"
+      CARGA_SOCIOS: "300"
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "127.0.0.1:8081:8080"
