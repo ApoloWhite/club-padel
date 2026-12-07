@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Agenda')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <div class="cabecera">
+        <h1>Agenda semanal</h1>
+        <a class="boton" th:href="@{/admin/agenda/nueva}">Nuevo horario</a>
+    </div>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <p class="ayuda">Cada horario se repite todas las semanas entre sus fechas. Los socios solo pueden reservar en estos horarios.</p>
+    <p th:if="${agendas.isEmpty()}">Todavía no hay horarios de clase.</p>
+    <div data-filtrable th:unless="${agendas.isEmpty()}">
+        <div class="barra-filtros">
+            <select data-filtro="dia" aria-label="Día">
+                <option value="">Todos los días</option>
+                <option th:each="d : ${dias}" th:value="${d}" th:text="${@formato.dia(d)}">Lunes</option>
+            </select>
+            <select data-filtro="profesor" aria-label="Profesor">
+                <option value="">Todos los profesores</option>
+                <option value="sin">Sin profesor</option>
+                <option th:each="p : ${profesores}" th:value="${p.idProfesor()}" th:text="${p.nombreCompleto()}">Lucía</option>
+            </select>
+            <select data-filtro="turno" aria-label="Turno">
+                <option value="">Todo el día</option><option value="manana">Mañana</option><option value="tarde">Tarde</option><option value="noche">Noche</option>
+            </select>
+            <span class="ayuda"><strong data-contador>0</strong> horarios</span>
+        </div>
+        <div class="tabla-scroll">
+        <table>
+            <thead><tr><th>Día</th><th>Horario</th><th>Profesor</th><th class="num">Cupo</th><th>Vigencia</th><th>Finalizar</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${agendas}" data-item
+                th:data-dia="${a.diaSemana()}" th:data-profesor="${a.tieneProfesor() ? a.idProfesor() : 'sin'}" th:data-turno="${a.horaInicio().hour < 13 ? 'manana' : (a.horaInicio().hour < 19 ? 'tarde' : 'noche')}">
+                <td><strong th:text="${@formato.dia(a.diaSemana())}">Lunes</strong></td>
+                <td class="num" th:text="${@formato.hora(a.horaInicio()) + ' – ' + @formato.hora(a.horaFin())}">18:00–19:30</td>
+                <td>
+                    <div class="persona" th:if="${a.tieneProfesor()}"><span class="avatar" th:text="${@formato.iniciales(a.profesor())}">LG</span><span th:text="${a.profesor()}">Lucía</span></div>
+                    <!-- Sin profesor: se puede asignar acá mismo -->
+                    <form class="en-linea" th:unless="${a.tieneProfesor()}" method="post"
+                          th:action="@{/admin/agenda/{id}/profesor(id=${a.idAgenda()})}">
+                        <span class="estado pendiente">Sin profesor</span>
+                        <select name="idProfesor" required aria-label="Profesor">
+                            <option value="">Elegí…</option>
+                            <option th:each="p : ${profesores}" th:value="${p.idProfesor()}" th:text="${p.nombreCompleto()}">Lucía</option>
+                        </select>
+                        <button class="boton chico" type="submit">Asignar</button>
+                    </form>
+                </td>
+                <td class="num" th:text="${a.cupo()}">4</td>
+                <td>
+                    <span th:text="${'Desde ' + @formato.fecha(a.fechaDesde())}">Desde</span>
+                    <div class="ayuda" th:text="${a.fechaHasta() != null ? 'hasta ' + @formato.fecha(a.fechaHasta()) : 'sin fecha de fin'}">sin fin</div>
+                </td>
+                <td>
+                    <form class="en-linea" method="post" th:action="@{/admin/agenda/{id}/finalizar(id=${a.idAgenda()})}"
+                          th:if="${a.fechaHasta() == null or !a.fechaHasta().isBefore(hoy)}"
+                          data-confirmar="Las reservas posteriores se cancelan y se devuelven sus pases. ¿Finalizar?">
+                        <input type="date" name="ultimaFecha" th:value="${hoy}" required aria-label="Última clase">
+                        <button class="boton chico secundario" type="submit">Finalizar</button>
+                    </form>
+                    <span class="estado inactivo" th:unless="${a.fechaHasta() == null or !a.fechaHasta().isBefore(hoy)}">Terminada</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+        <div class="tarjeta sin-resultados" data-sin-resultados hidden>No hay horarios con esos filtros.</div>
+    </div>
+</main>
+<script th:replace="~{fragmentos :: filtros}"></script>
+</body>
+</html>

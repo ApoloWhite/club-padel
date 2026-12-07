@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Mis pases y clases')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <!-- 1. EL PLAN: lo primero que ve el socio. Sin plan no puede reservar. -->
+    <section class="hero" th:if="${plan != null}" th:with="dias=${@formato.diasHasta(plan.fechaVencimiento())}">
+        <p class="saludo" th:text="${'Hola, ' + socio.nombre()}">Hola, Ana</p>
+        <h1 th:text="${plan.nombrePlan()}">Pack 8</h1>
+        <div class="pases">
+            <strong th:text="${plan.pasesRestantes()}">6</strong>
+            <span th:text="${'de ' + plan.pasesTotales() + (plan.pasesRestantes() == 1 ? ' pase disponible' : ' pases disponibles')}">de 8 pases disponibles</span>
+        </div>
+        <!-- Barra de pases: el texto de arriba dice el número; la barra lo muestra -->
+        <div class="barra" role="img" th:attr="aria-label=${plan.pasesRestantes() + ' de ' + plan.pasesTotales() + ' pases'}">
+            <span th:style="${'width:' + @formato.porcentaje(plan.pasesRestantes(), plan.pasesTotales()) + '%'}"></span>
+        </div>
+        <div class="datos">
+            <span><svg th:replace="~{fragmentos :: icono('agenda')}"></svg>
+                <th:block th:text="${dias == 0 ? 'Vence hoy' : (dias == 1 ? 'Vence mañana' : 'Vence en ' + dias + ' días (' + @formato.fecha(plan.fechaVencimiento()) + ')')}">Vence</th:block></span>
+            <span><svg th:replace="~{fragmentos :: icono('reloj')}"></svg>
+                <th:block th:text="${'Cancelás sin perder el pase hasta ' + plan.horasLimiteCancelacion() + ' h antes'}">Cancelación</th:block></span>
+        </div>
+    </section>
+    <section class="hero sin-plan" th:if="${plan == null}">
+        <p class="saludo" th:text="${'Hola, ' + socio.nombre()}">Hola, Sofía</p>
+        <h1>No tenés un plan vigente</h1>
+        <p style="margin:0">Comprá un plan en el club para empezar a reservar tus clases.</p>
+    </section>
+
+    <div class="error" th:if="${cuotaVencida}"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg>
+        <p>Tenés una cuota vencida sin pagar. No podés reservar hasta regularizarla en el club.</p></div>
+    <div class="tarjeta" th:unless="${cuotas.isEmpty()}">
+        <div class="tarjeta-titulo"><h3>Cuotas pendientes</h3></div>
+        <div class="fila-lista" th:each="q : ${cuotas}">
+            <div>
+                <strong th:text="${'Cuota ' + q.numeroCuota() + ' de ' + q.cantidadCuotas()}">Cuota 2 de 2</strong>
+                <div class="ayuda" th:text="${'Vence el ' + @formato.fecha(q.fechaVencimientoCuota())}">Vence</div>
+            </div>
+            <div class="en-linea">
+                <strong class="num" th:text="${@formato.plata(q.monto())}">$</strong>
+                <span class="estado" th:classappend="${q.vencida()} ? 'vencida' : 'pendiente'" th:text="${q.vencida()} ? 'Vencida' : 'Pendiente'">Pendiente</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MIS PRÓXIMAS CLASES -->
+    <h2>Mis próximas clases</h2>
+    <div class="tarjeta" th:if="${proximas.isEmpty()}"><p class="vacio" style="margin:0">Todavía no reservaste ninguna clase. Elegí una abajo.</p></div>
+    <div class="tarjeta" th:unless="${proximas.isEmpty()}">
+        <div class="reserva" th:each="r : ${proximas}">
+            <div class="almanaque"><small th:text="${@formato.diaCorto(r.fechaClase())}">Lun</small><strong th:text="${r.fechaClase().dayOfMonth}">8</strong></div>
+            <div class="info">
+                <div class="hora" th:text="${@formato.hora(r.horaInicio()) + ' a ' + @formato.hora(r.horaFin())}">18:00 a 19:30</div>
+                <div class="sub" th:text="${@formato.diaRelativo(r.fechaClase()) + ' · ' + r.profesor()}">Hoy · Lucía Gómez</div>
+            </div>
+            <span class="estado" th:classappend="${r.estado()}" th:text="${r.estado().etiqueta}" th:unless="${r.cancelable()}">Presente</span>
+            <form th:if="${r.cancelable()}" method="post" th:action="@{/socio/cancelar}"
+                  th:attr="data-confirmar=${r.devuelvePaseSiCancela()} ? null : 'Ya pasó el límite: si cancelás, perdés el pase. ¿Cancelar igual?'">
+                <input type="hidden" name="idReserva" th:value="${r.idReserva()}">
+                <button class="boton chico secundario" type="submit"
+                        th:text="${r.devuelvePaseSiCancela()} ? 'Cancelar' : 'Cancelar (pierde el pase)'">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. RESERVAR: filtros por día, turno, profesor y lugares libres (filtros.js) -->
+    <h2>Reservar una clase</h2>
+    <div data-filtrable>
+        <div class="barra-filtros" style="flex-direction:column;align-items:stretch">
+            <div class="chips" role="radiogroup" aria-label="Día">
+                <label class="chip dia"><input type="radio" name="dia" value="" data-filtro="dia" checked><span>Todos<small>7 días</small></span></label>
+                <label class="chip dia" th:each="dia : ${clasesPorDia}">
+                    <input type="radio" name="dia" th:value="${dia.key}" data-filtro="dia">
+                    <span><th:block th:text="${@formato.diaCorto(dia.key)}">Lun</th:block><small th:text="${dia.key.dayOfMonth + '/' + dia.key.monthValue}">8/12</small></span>
+                </label>
+            </div>
+            <div class="en-linea">
+                <div class="chips envolver" role="radiogroup" aria-label="Turno">
+                    <label class="chip"><input type="radio" name="turno" value="" data-filtro="turno" checked><span>Todo el día</span></label>
+                    <label class="chip"><input type="radio" name="turno" value="manana" data-filtro="turno"><span>Mañana</span></label>
+                    <label class="chip"><input type="radio" name="turno" value="tarde" data-filtro="turno"><span>Tarde</span></label>
+                    <label class="chip"><input type="radio" name="turno" value="noche" data-filtro="turno"><span>Noche</span></label>
+                </div>
+                <select data-filtro="profesor" aria-label="Profesor">
+                    <option value="">Todos los profesores</option>
+                    <option th:each="p : ${profesores}" th:value="${p.key}" th:text="${p.value}">Lucía</option>
+                </select>
+                <label class="interruptor"><input type="checkbox" data-filtro="libre" checked> Solo con lugar</label>
+            </div>
+        </div>
+        <p class="ayuda">Al reservar se descuenta 1 pase. <strong>Ingresá tu DNI en la cancha antes de que empiece la clase</strong>; si no, quedás ausente.</p>
+
+        <section class="dia-clases" th:each="dia : ${clasesPorDia}" data-grupo>
+            <h3><th:block th:text="${@formato.diaRelativo(dia.key)}">Hoy</th:block>
+                <small th:text="${@formato.fechaLarga(dia.key)}">Lunes 7 de diciembre</small></h3>
+            <div class="clase" th:each="c : ${dia.value}" th:classappend="${c.yaReservada()} ? 'mia'"
+                 th:with="ocupados=${c.clase().cupo() - c.libres()}"
+                 data-item
+                 th:data-dia="${c.clase().fecha()}" th:data-turno="${c.clase().horaInicio().hour < 13 ? 'manana' : (c.clase().horaInicio().hour < 19 ? 'tarde' : 'noche')}" th:data-profesor="${c.clase().idProfesor()}" th:data-libre="${c.libres() > 0 or c.yaReservada()}" th:data-texto="${c.clase().profesor()}">
+                <div class="horario">
+                    <strong th:text="${@formato.hora(c.clase().horaInicio())}">18:00</strong>
+                    <small th:text="${'a ' + @formato.hora(c.clase().horaFin())}">a 19:30</small>
+                </div>
+                <div class="detalle">
+                    <div class="profe" th:text="${c.clase().profesor()}">Lucía Gómez</div>
+                    <div class="lugares">
+                        <div class="barra" th:classappend="${c.libres() == 0} ? 'lleno' : (${c.libres() == 1} ? 'poco')">
+                            <span th:style="${'width:' + @formato.porcentaje(ocupados, c.clase().cupo()) + '%'}"></span>
+                        </div>
+                        <span th:text="${c.libres() == 0 ? 'Completa' : (c.libres() == 1 ? 'Queda 1 lugar' : c.libres() + ' lugares libres')}">2 lugares libres</span>
+                    </div>
+                </div>
+                <span th:if="${c.yaReservada()}" class="estado RESERVADA">Reservada</span>
+                <form th:if="${!c.yaReservada() and c.libres() > 0 and plan != null and !cuotaVencida}" method="post" th:action="@{/socio/reservar}">
+                    <input type="hidden" name="idAgenda" th:value="${c.clase().idAgenda()}">
+                    <input type="hidden" name="fecha" th:value="${c.clase().fecha()}">
+                    <button class="boton chico" type="submit">Reservar</button>
+                </form>
+            </div>
+        </section>
+        <div class="tarjeta sin-resultados" data-sin-resultados hidden>
+            <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+            No hay clases con esos filtros. Probá con otro día o turno.
+        </div>
+    </div>
+
+    <!-- 4. HISTORIAL (se despliega al tocarlo) -->
+    <details class="tarjeta" th:unless="${historial.isEmpty()}" style="margin-top:2rem">
+        <summary><strong>Mis clases anteriores</strong></summary>
+        <div class="reserva" th:each="r : ${historial}">
+            <div class="almanaque"><small th:text="${@formato.diaCorto(r.fechaClase())}">Lun</small><strong th:text="${r.fechaClase().dayOfMonth}">1</strong></div>
+            <div class="info">
+                <div class="hora" th:text="${@formato.hora(r.horaInicio())}">18:00</div>
+                <div class="sub" th:text="${r.profesor()}">Lucía</div>
+            </div>
+            <span class="estado" th:classappend="${r.estado()}" th:text="${r.estado().etiqueta}">Presente</span>
+        </div>
+    </details>
+</main>
+<script th:replace="~{fragmentos :: filtros}"></script>
+</body>
+</html>

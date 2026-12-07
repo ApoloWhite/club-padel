@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Clases')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <div class="cabecera">
+        <div>
+            <h1 th:text="${esProfesor ? 'Mis clases' : 'Clases del día'}">Mis clases</h1>
+            <p th:text="${@formato.diaRelativo(fecha) == 'Hoy' ? 'Hoy, ' + @formato.fechaLarga(fecha) : @formato.fechaLarga(fecha)}">Hoy</p>
+        </div>
+        <!-- Cambiar de día: flechas, "Hoy" y un calendario -->
+        <form class="navegador-fecha" th:action="@{/clases}" method="get">
+            <a class="boton chico secundario" th:href="@{/clases(fecha=${fecha.minusDays(1)}, profesor=${idProfesor})}" aria-label="Día anterior"><svg th:replace="~{fragmentos :: icono('izquierda')}"></svg></a>
+            <a class="boton chico" th:classappend="${fecha != hoy} ? 'secundario'" th:href="@{/clases(profesor=${idProfesor})}">Hoy</a>
+            <a class="boton chico secundario" th:href="@{/clases(fecha=${fecha.plusDays(1)}, profesor=${idProfesor})}" aria-label="Día siguiente"><svg th:replace="~{fragmentos :: icono('derecha')}"></svg></a>
+            <input type="date" name="fecha" th:value="${fecha}" onchange="this.form.submit()" aria-label="Elegir fecha">
+            <select name="profesor" th:if="${!esProfesor}" onchange="this.form.submit()" aria-label="Profesor">
+                <option value="">Todos los profesores</option>
+                <option th:each="p : ${profesores}" th:value="${p.idProfesor()}" th:selected="${p.idProfesor() == idProfesor}" th:text="${p.nombreCompleto()}">Lucía</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="indicadores">
+        <div class="indicador">
+            <div class="etiqueta"><svg th:replace="~{fragmentos :: icono('clases')}"></svg>Clases</div>
+            <div class="valor" th:text="${clases.size()}">3</div>
+            <div class="detalle">en este día</div>
+        </div>
+        <div class="indicador">
+            <div class="etiqueta"><svg th:replace="~{fragmentos :: icono('socios')}"></svg>Anotados</div>
+            <div class="valor" th:text="${totalAnotados}">7</div>
+            <div class="detalle" th:text="${'de ' + totalLugares + ' lugares'}">de 12 lugares</div>
+        </div>
+        <div class="indicador">
+            <div class="etiqueta"><svg th:replace="~{fragmentos :: icono('ok')}"></svg>Presentes</div>
+            <div class="valor" th:text="${totalPresentes}">2</div>
+            <div class="detalle">ingresaron su DNI</div>
+        </div>
+    </div>
+
+    <div class="tarjeta vacio" th:if="${clases.isEmpty()}">No hay clases este día.</div>
+
+    <div data-filtrable th:unless="${clases.isEmpty()}">
+        <div class="barra-filtros">
+            <div class="buscador">
+                <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+                <input type="search" data-filtro="texto" placeholder="Buscar alumno…" aria-label="Buscar alumno">
+            </div>
+        </div>
+        <div class="dos-columnas">
+            <article class="tarjeta clase-profe" th:each="c : ${clases}" data-grupo
+                     th:with="ocupados=${c.ocupados()}, cupo=${c.clase().cupo()}">
+                <div class="encabezado-clase">
+                    <div>
+                        <div class="hora" th:text="${@formato.hora(c.clase().horaInicio()) + ' – ' + @formato.hora(c.clase().horaFin())}">18:00 – 19:30</div>
+                        <div class="ayuda" th:text="${c.clase().profesor()}" th:unless="${esProfesor}">Lucía Gómez</div>
+                    </div>
+                    <div class="ocupacion">
+                        <div class="barra" th:classappend="${ocupados >= cupo} ? 'lleno' : (${cupo - ocupados == 1} ? 'poco')">
+                            <span th:style="${'width:' + @formato.porcentaje(ocupados, cupo) + '%'}"></span>
+                        </div>
+                        <span class="num" th:text="${ocupados + ' de ' + cupo}">2 de 4</span>
+                    </div>
+                </div>
+                <p class="ayuda" th:if="${c.anotados().isEmpty()}" style="margin:0">Nadie anotado todavía.</p>
+                <div class="alumno" th:each="a : ${c.anotados()}" data-item th:data-texto="${a.socio()}">
+                    <div class="persona">
+                        <span class="avatar" th:text="${@formato.iniciales(a.socio())}">AP</span>
+                        <span class="nombre" th:text="${a.socio()}">Pérez, Ana</span>
+                    </div>
+                    <span class="estado" th:classappend="${a.estado()}" th:text="${a.estado().etiqueta}">Reservada</span>
+                </div>
+            </article>
+        </div>
+        <div class="tarjeta sin-resultados" data-sin-resultados hidden>Ningún alumno coincide con la búsqueda.</div>
+    </div>
+</main>
+<script th:replace="~{fragmentos :: filtros}"></script>
+</body>
+</html>

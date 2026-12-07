@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${plan == null ? 'Nuevo plan' : 'Editar plan'})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1 th:text="${plan == null ? 'Nuevo plan' : 'Editar ' + plan.nombre()}">Nuevo plan</h1>
+    <div class="aviso" th:if="${plan != null}">Los cambios valen para las próximas ventas. Los planes ya vendidos conservan sus pases y su vencimiento.</div>
+    <form class="formulario tarjeta" method="post" th:object="${form}"
+          th:action="${plan == null} ? @{/admin/planes/nuevo} : @{/admin/planes/{c}/editar(c=${plan.codigoPlan()})}">
+        <div th:replace="~{fragmentos :: errores-globales}"></div>
+        <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" th:field="*{nombre}" placeholder="Pack 8" required>
+            <div class="error-campo" th:errors="*{nombre}"></div>
+        </div>
+        <div class="campo">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" th:field="*{descripcion}" rows="2"></textarea>
+            <div class="error-campo" th:errors="*{descripcion}"></div>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="cantidadPases">Cantidad de pases</label>
+                <input id="cantidadPases" th:field="*{cantidadPases}" type="number" min="1" required>
+                <div class="error-campo" th:errors="*{cantidadPases}"></div>
+            </div>
+            <div class="campo">
+                <label for="diasVigencia">Días de vigencia</label>
+                <input id="diasVigencia" th:field="*{diasVigencia}" type="number" min="1" required>
+                <div class="error-campo" th:errors="*{diasVigencia}"></div>
+            </div>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="horasLimiteCancelacion">Horas para cancelar</label>
+                <input id="horasLimiteCancelacion" th:field="*{horasLimiteCancelacion}" type="number" min="0" required>
+                <div class="error-campo" th:errors="*{horasLimiteCancelacion}"></div>
+                <p class="ayuda">Si el socio cancela con al menos estas horas de anticipación, se le devuelve el pase.</p>
+            </div>
+            <div class="campo">
+                <label for="precio">Precio ($)</label>
+                <input id="precio" th:field="*{precio}" type="number" min="0" step="0.01" required>
+                <div class="error-campo" th:errors="*{precio}"></div>
+            </div>
+        </div>
+        <div class="en-linea">
+            <button class="boton" type="submit">Guardar</button>
+            <a class="boton secundario" th:href="@{/admin/planes}">Volver</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

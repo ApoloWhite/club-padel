@@ -1,0 +1,17 @@
+# Lo que genera Maven al compilar
+target/
+
+# Secretos: nunca a Git (.env y cualquier variante, como .env.local)
+.env
+.env.*
+!.env.example
+
+# Respaldos de la base (tienen datos personales)
+*.sql.gz
+respaldo-*.sql
+
+# Editor y sistema
+.vscode/
+.idea/
+*.iml
+.DS_Store

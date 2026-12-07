@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${socio == null ? 'Nuevo socio' : 'Editar socio'})}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1 th:text="${socio == null ? 'Nuevo socio' : 'Editar a ' + socio.nombre() + ' ' + socio.apellido()}">Nuevo socio</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <!--
+      th:object une el formulario con el objeto "form" (SocioForm).
+      *{campo} lee y escribe cada atributo; th:errors muestra su error.
+    -->
+    <form class="formulario tarjeta" method="post" th:object="${form}"
+          th:action="${socio == null} ? @{/admin/socios/nuevo} : @{/admin/socios/{id}/editar(id=${socio.idSocio()})}">
+        <div th:replace="~{fragmentos :: errores-globales}"></div>
+        <div class="fila">
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input id="nombre" th:field="*{nombre}" required>
+                <div class="error-campo" th:errors="*{nombre}"></div>
+            </div>
+            <div class="campo">
+                <label for="apellido">Apellido</label>
+                <input id="apellido" th:field="*{apellido}" required>
+                <div class="error-campo" th:errors="*{apellido}"></div>
+            </div>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="tipoDni">Tipo de documento</label>
+                <select id="tipoDni" th:field="*{tipoDni}">
+                    <option th:each="t : ${tiposDni}" th:value="${t}" th:text="${t}">DNI</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="dni">Número</label>
+                <input id="dni" th:field="*{dni}" inputmode="numeric" required>
+                <div class="error-campo" th:errors="*{dni}"></div>
+            </div>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="idCategoria">Categoría</label>
+                <select id="idCategoria" th:field="*{idCategoria}" required>
+                    <option value="">Elegí…</option>
+                    <option th:each="c : ${categorias}" th:value="${c.idCategoria()}" th:text="${c.nombre()}">Cuarta</option>
+                </select>
+                <div class="error-campo" th:errors="*{idCategoria}"></div>
+            </div>
+            <div class="campo">
+                <label for="telefono">Teléfono</label>
+                <input id="telefono" th:field="*{telefono}" type="tel">
+                <div class="error-campo" th:errors="*{telefono}"></div>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="email">Email (lo usa para iniciar sesión)</label>
+            <input id="email" th:field="*{email}" type="email" required>
+            <div class="error-campo" th:errors="*{email}"></div>
+        </div>
+        <div class="campo" th:if="${socio == null}">
+            <label for="contrasena">Contraseña inicial (8 o más)</label>
+            <input id="contrasena" th:field="*{contrasena}" type="password" minlength="8" autocomplete="new-password" required>
+            <div class="error-campo" th:errors="*{contrasena}"></div>
+            <p class="ayuda">El socio después la puede cambiar desde "Mi cuenta".</p>
+        </div>
+        <div class="en-linea">
+            <button class="boton" type="submit">Guardar</button>
+            <a class="boton secundario" th:href="@{/admin/socios}">Volver</a>
+        </div>
+    </form>
+
+    <th:block th:if="${socio != null}">
+        <h2>Contraseña</h2>
+        <form class="tarjeta en-linea" method="post" th:action="@{/admin/socios/{id}/contrasena(id=${socio.idSocio()})}">
+            <label for="nueva">Nueva contraseña</label>
+            <input id="nueva" name="nueva" type="password" minlength="8" autocomplete="new-password" required>
+            <button class="boton secundario" type="submit">Cambiar</button>
+        </form>
+
+        <h2>Estado</h2>
+        <div class="tarjeta">
+            <form onsubmit="return confirm('¿Dar de baja a este socio?')" th:if="${socio.activo()}" method="post" th:action="@{/admin/socios/{id}/baja(id=${socio.idSocio()})}">
+                <p>Al darlo de baja ya no puede iniciar sesión. Sus datos y su historial se conservan.</p>
+                <button class="boton peligro" type="submit">Dar de baja</button>
+            </form>
+            <form th:unless="${socio.activo()}" method="post" th:action="@{/admin/socios/{id}/reactivar(id=${socio.idSocio()})}">
+                <p>El socio está dado de baja.</p>
+                <button class="boton" type="submit">Reactivar</button>
+            </form>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

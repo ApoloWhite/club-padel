@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Profesores')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <div class="cabecera">
+        <h1>Profesores</h1>
+        <a class="boton" th:href="@{/admin/profesores/nuevo}">Nuevo profesor</a>
+    </div>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <p th:if="${profesores.isEmpty()}">Todavía no hay profesores.</p>
+    <div class="tabla-scroll" th:unless="${profesores.isEmpty()}">
+        <table>
+            <thead><tr><th>Profesor</th><th>Documento</th><th>Email</th><th>Horarios de trabajo</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${profesores}">
+                <td th:text="${p.nombreCompleto()}">Lucía Gómez</td>
+                <td th:text="${p.tipoDni() + ' ' + p.dni()}">DNI</td>
+                <td th:text="${p.email()}">email</td>
+                <td>
+                    <span th:if="${p.disponibilidad().isEmpty()}" class="ayuda">Sin cargar</span>
+                    <div th:each="b : ${p.disponibilidad()}"
+                         th:text="${@formato.dia(b.diaSemana()) + ' ' + @formato.hora(b.horaDesde()) + '–' + @formato.hora(b.horaHasta())}">Lunes 08:00–12:00</div>
+                </td>
+                <td><span class="estado" th:classappend="${p.activo()} ? 'activo' : 'inactivo'"
+                          th:text="${p.activo()} ? 'Activo' : 'De baja'">Activo</span></td>
+                <td><a class="boton chico secundario" th:href="@{/admin/profesores/{id}/editar(id=${p.idProfesor()})}">Editar</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

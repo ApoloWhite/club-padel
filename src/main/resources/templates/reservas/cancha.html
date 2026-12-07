@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Ingreso en la cancha')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido cancha">
+    <h1>Ingreso a la clase</h1>
+    <p class="ayuda">Escribí tu DNI antes de que empiece tu clase.</p>
+    <!-- El resultado se muestra 8 segundos y la pantalla vuelve a quedar lista para el siguiente. -->
+    <div th:if="${resultado != null}" class="resultado" th:classappend="${resultado.ok()} ? 'ok' : 'mal'" role="status">
+        <svg th:replace="~{fragmentos :: icono(${resultado.ok() ? 'ok' : 'cruz'})}"></svg>
+        <h2 th:text="${resultado.titulo()}">¡Hola, Ana!</h2>
+        <p style="margin:0" th:text="${resultado.detalle()}">Clase de las 18:00.</p>
+    </div>
+    <form method="post" th:action="@{/cancha}" id="form-dni">
+        <label for="dni" class="ayuda">DNI</label>
+        <input id="dni" name="dni" inputmode="numeric" autocomplete="off" maxlength="20" required autofocus>
+        <div class="teclado" aria-hidden="true">
+            <button type="button" data-tecla="1">1</button><button type="button" data-tecla="2">2</button><button type="button" data-tecla="3">3</button>
+            <button type="button" data-tecla="4">4</button><button type="button" data-tecla="5">5</button><button type="button" data-tecla="6">6</button>
+            <button type="button" data-tecla="7">7</button><button type="button" data-tecla="8">8</button><button type="button" data-tecla="9">9</button>
+            <button type="button" data-tecla="borrar">⌫</button><button type="button" data-tecla="0">0</button><button type="button" data-tecla="ok">OK</button>
+        </div>
+    </form>
+    <script th:if="${resultado != null}" th:inline="javascript">
+        // Después de 8 segundos la pantalla queda limpia para el siguiente socio.
+        setTimeout(() => { window.location.href = /*[[@{/cancha}]]*/ '/cancha'; }, 8000);
+    </script>
+    <script>
+        // Teclado en pantalla para usar la tablet sin teclado físico.
+        const campo = document.getElementById('dni');
+        document.querySelectorAll('.teclado button').forEach(boton => {
+            boton.addEventListener('click', () => {
+                const tecla = boton.dataset.tecla;
+                if (tecla === 'borrar') campo.value = campo.value.slice(0, -1);
+                else if (tecla === 'ok') document.getElementById('form-dni').requestSubmit();
+                else campo.value += tecla;
+                campo.focus();
+            });
+        });
+    </script>
+</main>
+</body>
+</html>

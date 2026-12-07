@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Nuevo horario')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1>Nuevo horario de clase</h1>
+    <form class="formulario tarjeta" method="post" th:action="@{/admin/agenda/nueva}" th:object="${form}">
+        <div th:replace="~{fragmentos :: errores-globales}"></div>
+        <div class="campo">
+            <label for="idProfesor">Profesor</label>
+            <select id="idProfesor" th:field="*{idProfesor}">
+                <option value="">Sin profesor por ahora</option>
+                <option th:each="p : ${profesores}" th:value="${p.idProfesor()}" th:text="${p.nombreCompleto()}">Lucía</option>
+            </select>
+            <div class="error-campo" th:errors="*{idProfesor}"></div>
+            <p class="ayuda">Es opcional: lo podés asignar después desde la lista de la agenda.</p>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="diaSemana">Día</label>
+                <select id="diaSemana" th:field="*{diaSemana}" required>
+                    <option th:each="d : ${dias}" th:value="${d}" th:text="${@formato.dia(d)}">Lunes</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="horaInicio">Empieza</label>
+                <input id="horaInicio" th:field="*{horaInicio}" type="time" required>
+                <div class="error-campo" th:errors="*{horaInicio}"></div>
+            </div>
+            <div class="campo">
+                <label for="horaFin">Termina</label>
+                <input id="horaFin" th:field="*{horaFin}" type="time" required>
+                <div class="error-campo" th:errors="*{horaFin}"></div>
+            </div>
+            <div class="campo">
+                <label for="cupo">Cupo</label>
+                <input id="cupo" th:field="*{cupo}" type="number" min="1" required>
+                <div class="error-campo" th:errors="*{cupo}"></div>
+            </div>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="fechaDesde">Desde</label>
+                <input id="fechaDesde" th:field="*{fechaDesde}" type="date" required>
+                <div class="error-campo" th:errors="*{fechaDesde}"></div>
+            </div>
+            <div class="campo">
+                <label for="fechaHasta">Hasta (opcional)</label>
+                <input id="fechaHasta" th:field="*{fechaHasta}" type="date">
+            </div>
+        </div>
+        <p class="ayuda">El horario tiene que estar dentro de los días y horas de trabajo del profesor.</p>
+        <div class="en-linea">
+            <button class="boton" type="submit">Guardar</button>
+            <a class="boton secundario" th:href="@{/admin/agenda}">Volver</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

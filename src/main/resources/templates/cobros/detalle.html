@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Cobro')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1 th:text="${'Cobro N.º ' + cobro.codigoCobro()}">Cobro N.º 1</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="aviso" th:if="${cobro.anulado()}">Este cobro está anulado. Su plan también quedó anulado.</div>
+
+    <div class="tarjeta">
+        <p><strong th:text="${socio.nombreCompleto()}">Pérez, Ana</strong> · <span th:text="${cobro.descripcion()}">Pack 8</span></p>
+        <p class="ayuda" th:text="${'Cobrado el ' + @formato.fechaHora(cobro.fechaHoraCobro())}">fecha</p>
+        <p>Total <strong th:text="${@formato.plata(cobro.montoTotal())}">$</strong>
+           · Saldo <strong th:text="${@formato.plata(cobro.saldo())}">$</strong></p>
+        <a class="boton chico secundario" th:href="@{/admin/pases/socio/{id}(id=${socio.idSocio()})}">Ver pases del socio</a>
+    </div>
+
+    <h2>Cuotas</h2>
+    <div class="tabla-scroll">
+        <table>
+            <thead><tr><th>Cuota</th><th class="num">Monto</th><th>Vence</th><th>Pago</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="q : ${cobro.cuotas()}">
+                <td th:text="${q.numeroCuota() + ' de ' + q.cantidadCuotas()}">1 de 2</td>
+                <td class="num" th:text="${@formato.plata(q.monto())}">$</td>
+                <td><span th:text="${@formato.fecha(q.fechaVencimientoCuota())}">fecha</span>
+                    <span class="estado vencida" th:if="${q.vencida() and !cobro.anulado()}">Vencida</span></td>
+                <td th:text="${q.pagada()} ? ${@formato.fechaHora(q.fechaPago()) + ' · ' + q.medioPago().etiqueta} : 'Sin pagar'">Sin pagar</td>
+                <td>
+                    <form class="en-linea" method="post" th:if="${!q.pagada() and !cobro.anulado()}"
+                          th:action="@{/admin/cobros/{c}/pagos/{p}(c=${cobro.codigoCobro()}, p=${q.idPago()})}">
+                        <select name="medioPago" aria-label="Medio de pago">
+                            <option th:each="m : ${mediosPago}" th:value="${m}" th:text="${m.etiqueta}">Efectivo</option>
+                        </select>
+                        <button class="boton chico" type="submit">Cobrar cuota</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <th:block th:unless="${cobro.anulado()}">
+        <h2>Anular</h2>
+        <form onsubmit="return confirm('¿Anular este cobro? Se anula también el plan del socio.')" class="tarjeta" method="post" th:action="@{/admin/cobros/{c}/anular(c=${cobro.codigoCobro()})}">
+            <p>Se anula el cobro y el plan del socio. Las reservas que tenga pendientes con ese plan se cancelan solas.</p>
+            <button class="boton peligro" type="submit">Anular cobro</button>
+        </form>
+    </th:block>
+    <p><a th:href="@{/admin/cobros}">Volver a cobros</a></p>
+</main>
+</body>
+</html>

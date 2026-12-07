@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Vender un plan')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1>Vender un plan</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="aviso" th:if="${planes.isEmpty()}">No hay planes a la venta. <a th:href="@{/admin/planes/nuevo}">Creá uno</a>.</div>
+    <form class="formulario tarjeta" method="post" th:action="@{/admin/cobros/nuevo}" th:unless="${planes.isEmpty()}">
+        <div class="campo">
+            <label for="idSocio">Socio</label>
+            <select id="idSocio" name="idSocio" required>
+                <option value="">Elegí…</option>
+                <option th:each="s : ${socios}" th:value="${s.idSocio()}" th:selected="${s.idSocio() == idSocio}"
+                        th:text="${s.nombreCompleto() + ' · ' + s.dni()}">Pérez, Ana</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label for="codigoPlan">Plan</label>
+            <select id="codigoPlan" name="codigoPlan" required>
+                <option th:each="p : ${planes}" th:value="${p.codigoPlan()}"
+                        th:text="${p.nombre() + ' · ' + p.cantidadPases() + ' pases · ' + p.diasVigencia() + ' días · ' + @formato.plata(p.precio())}">Pack 8</option>
+            </select>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="cantidadCuotas">Cuotas</label>
+                <select id="cantidadCuotas" name="cantidadCuotas">
+                    <option th:each="n : ${#numbers.sequence(1, 6)}" th:value="${n}" th:text="${n == 1 ? 'Contado' : n + ' cuotas'}">1</option>
+                </select>
+                <p class="ayuda">Con tarjeta de crédito en cuotas, elegí Contado: las cuotas las cobra el banco.</p>
+            </div>
+            <div class="campo">
+                <label for="medioPago">Medio de pago (de lo que paga hoy)</label>
+                <select id="medioPago" name="medioPago">
+                    <option th:each="m : ${mediosPago}" th:value="${m}" th:text="${m.etiqueta}">Efectivo</option>
+                </select>
+            </div>
+        </div>
+        <p class="ayuda">Al cobrar se crea el plan del socio con sus pases. Si ya tiene un plan vigente con pases, no se puede vender otro.</p>
+        <button class="boton" type="submit">Cobrar</button>
+    </form>
+</main>
+</body>
+</html>

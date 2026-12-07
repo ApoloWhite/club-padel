@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Mi cuenta')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1>Mi cuenta</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <p>Iniciaste sesión como <strong th:text="${usuarioActual.email()}">email</strong>.</p>
+    <h2>Cambiar contraseña</h2>
+    <form class="formulario tarjeta" th:action="@{/cuenta/contrasena}" method="post">
+        <div class="campo">
+            <label for="actual">Contraseña actual</label>
+            <input id="actual" name="actual" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="fila">
+            <div class="campo">
+                <label for="nueva">Nueva (8 o más)</label>
+                <input id="nueva" name="nueva" type="password" minlength="8" autocomplete="new-password" required>
+            </div>
+            <div class="campo">
+                <label for="repetida">Repetila</label>
+                <input id="repetida" name="repetida" type="password" minlength="8" autocomplete="new-password" required>
+            </div>
+        </div>
+        <button class="boton" type="submit">Cambiar contraseña</button>
+    </form>
+</main>
+</body>
+</html>

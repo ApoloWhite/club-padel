@@ -1,0 +1,39 @@
+# docker compose up --build  → construye la imagen del sistema y levanta todo.
+# Las claves salen del archivo .env (compose lo lee solo).
+services:
+  db:
+    image: postgres:17
+    container_name: padel-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: padel
+      POSTGRES_USER: padel
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"   # solo accesible desde esta computadora
+    volumes:
+      - padel-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U padel -d padel"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .                    # usa el Dockerfile de esta carpeta
+    image: padel-app
+    container_name: padel-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy   # arranca recién cuando la base acepta conexiones
+    environment:
+      DB_HOST: db                    # dentro de compose, la base se llama "db" (no localhost)
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DATOS_DEMO: ${DATOS_DEMO:-false}
+    ports:
+      - "8080:8080"
+
+volumes:
+  padel-datos:

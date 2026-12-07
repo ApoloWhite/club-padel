@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Pases del socio')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1 th:text="${'Pases de ' + socio.nombre() + ' ' + socio.apellido()}">Pases de Ana Pérez</h1>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="en-linea" style="margin-bottom:1rem">
+        <a class="boton" th:if="${socio.activo()}" th:href="@{/admin/cobros/nuevo(idSocio=${socio.idSocio()})}">Vender un plan</a>
+        <a class="boton secundario" th:href="@{/admin/socios}">Volver a socios</a>
+    </div>
+
+    <p th:if="${historial.isEmpty()}">Este socio todavía no compró ningún plan.</p>
+    <div class="tarjeta" th:each="p : ${historial}">
+        <div class="cabecera">
+            <h2 style="margin:0" th:text="${p.nombrePlan()}">Pack 8</h2>
+            <span class="estado" th:classappend="${p.anulado()} ? 'AUSENTE' : (${p.vigenteHoy()} ? 'activo' : 'inactivo')"
+                  th:text="${p.anulado()} ? 'Anulado' : (${p.vigenteHoy()} ? 'Vigente' : 'Terminado')">Vigente</span>
+        </div>
+        <p class="pases"><span class="numero" th:text="${p.pasesRestantes()}">6</span>
+            <span th:text="${'de ' + p.pasesTotales() + ' pases · del ' + @formato.fecha(p.fechaInicio()) + ' al ' + @formato.fecha(p.fechaVencimiento())}">de 8 pases</span></p>
+        <form th:if="${!p.anulado() and p.pasesUsados() > 0}" class="en-linea" method="post"
+              th:action="@{/admin/pases/{id}/ajustar(id=${p.idPlanActual()})}">
+            <input type="hidden" name="idSocio" th:value="${socio.idSocio()}">
+            <label th:for="${'cantidad-' + p.idPlanActual()}">Devolver</label>
+            <input th:id="${'cantidad-' + p.idPlanActual()}" name="cantidad" type="number" min="1" th:max="${p.pasesUsados()}" value="1" style="width:5rem">
+            <input name="motivo" placeholder="Motivo (obligatorio)" maxlength="200" required style="flex:1;min-width:200px">
+            <button class="boton secundario" type="submit">Devolver pases</button>
+        </form>
+    </div>
+
+    <th:block th:unless="${ajustes.isEmpty()}">
+        <h2>Devoluciones manuales</h2>
+        <div class="tabla-scroll">
+            <table>
+                <thead><tr><th>Fecha</th><th class="num">Pases</th><th>Motivo</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${ajustes}">
+                    <td th:text="${@formato.fechaHora(a.fechaHora())}">fecha</td>
+                    <td class="num" th:text="${a.cantidad()}">1</td>
+                    <td th:text="${a.motivo()}">motivo</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

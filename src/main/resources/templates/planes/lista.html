@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Planes')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <div class="cabecera">
+        <h1>Planes</h1>
+        <a class="boton" th:href="@{/admin/planes/nuevo}">Nuevo plan</a>
+    </div>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <p th:if="${planes.isEmpty()}">Todavía no hay planes. Creá el primero para poder vender.</p>
+    <div class="tabla-scroll" th:unless="${planes.isEmpty()}">
+        <table>
+            <thead><tr><th>Plan</th><th class="num">Pases</th><th class="num">Vigencia</th><th class="num">Cancelar hasta</th><th class="num">Precio</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${planes}">
+                <td><strong th:text="${p.nombre()}">Pack 8</strong><div class="ayuda" th:text="${p.descripcion()}"></div></td>
+                <td class="num" th:text="${p.cantidadPases()}">8</td>
+                <td class="num" th:text="${p.diasVigencia() + ' días'}">45 días</td>
+                <td class="num" th:text="${p.horasLimiteCancelacion() + ' h antes'}">1 h antes</td>
+                <td class="num" th:text="${@formato.plata(p.precio())}">$ 56.000</td>
+                <td><span class="estado" th:classappend="${p.activo()} ? 'activo' : 'inactivo'"
+                          th:text="${p.activo()} ? 'Se vende' : 'No se vende'">Se vende</span></td>
+                <td class="acciones">
+                    <a class="boton chico secundario" th:href="@{/admin/planes/{c}/editar(c=${p.codigoPlan()})}">Editar</a>
+                    <form class="boton-form" method="post" th:action="@{/admin/planes/{c}/activo(c=${p.codigoPlan()})}">
+                        <input type="hidden" name="activo" th:value="${!p.activo()}">
+                        <button class="boton chico secundario" type="submit" th:text="${p.activo()} ? 'Dejar de vender' : 'Volver a vender'">Dejar de vender</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+  Piezas que se repiten en todas las pantallas. Cada página las incluye con
+  th:replace="~{fragmentos :: nombre}". Así el menú se escribe una sola vez.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#06382a">
+    <title th:text="${titulo} + ' · Club de pádel'">Club de pádel</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" th:href="@{/img/iconos.svg}">
+</head>
+
+<body>
+
+<!-- Un icono del archivo /img/iconos.svg. Uso: th:replace="~{fragmentos :: icono('socios')}" -->
+<svg th:fragment="icono(nombre)" class="icono" aria-hidden="true"><use th:href="@{/img/iconos.svg} + '#' + ${nombre}"/></svg>
+
+<!--
+  Encabezado: marca, quién está logueado y el menú de su rol.
+  th:classappend="... 'activo'" resalta la sección donde estás (rutaActual la pone RutaActualAdvice).
+-->
+<th:block th:fragment="encabezado">
+<header class="encabezado">
+    <div class="contenido">
+        <a class="marca" th:href="@{/}">
+            <svg class="pelota" aria-hidden="true"><use th:href="@{/img/iconos.svg} + '#pelota'"/></svg>
+            Club de pádel
+        </a>
+        <div class="usuario" th:if="${usuarioActual != null}">
+            <span class="email" th:text="${usuarioActual.email()}">ana@club.com</span>
+            <span class="rol" th:text="${usuarioActual.esAdmin() ? 'Admin' : (usuarioActual.esProfesor() ? 'Profesor' : 'Socio')}">Socio</span>
+            <form th:action="@{/logout}" method="post"><button type="submit">Salir</button></form>
+        </div>
+    </div>
+</header>
+<nav class="menu" th:if="${usuarioActual != null}" th:with="ruta=${rutaActual ?: ''}" aria-label="Menú principal">
+    <div class="contenido">
+        <th:block th:if="${usuarioActual.esAdmin()}">
+            <a th:href="@{/admin}" th:classappend="${ruta == '/admin'} ? 'activo'"><svg th:replace="~{fragmentos :: icono('inicio')}"></svg>Inicio</a>
+            <a th:href="@{/admin/socios}" th:classappend="${ruta.startsWith('/admin/socios') or ruta.startsWith('/admin/pases')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('socios')}"></svg>Socios</a>
+            <a th:href="@{/admin/cobros}" th:classappend="${ruta.startsWith('/admin/cobros')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('cobros')}"></svg>Cobros</a>
+            <a th:href="@{/clases}" th:classappend="${ruta.startsWith('/clases')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('clases')}"></svg>Clases</a>
+            <a th:href="@{/admin/agenda}" th:classappend="${ruta.startsWith('/admin/agenda')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('agenda')}"></svg>Agenda</a>
+            <a th:href="@{/admin/planes}" th:classappend="${ruta.startsWith('/admin/planes')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('planes')}"></svg>Planes</a>
+            <a th:href="@{/admin/profesores}" th:classappend="${ruta.startsWith('/admin/profesores')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('profesores')}"></svg>Profesores</a>
+            <a th:href="@{/cancha}" th:classappend="${ruta.startsWith('/cancha')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('cancha')}"></svg>Cancha</a>
+        </th:block>
+        <th:block th:if="${usuarioActual.esProfesor()}">
+            <a th:href="@{/clases}" th:classappend="${ruta.startsWith('/clases')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('clases')}"></svg>Mis clases</a>
+            <a th:href="@{/cancha}" th:classappend="${ruta.startsWith('/cancha')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('cancha')}"></svg>Cancha</a>
+        </th:block>
+        <th:block th:if="${usuarioActual.esSocio()}">
+            <a th:href="@{/socio}" th:classappend="${ruta.startsWith('/socio')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('pase')}"></svg>Mis pases y clases</a>
+        </th:block>
+        <a th:href="@{/cuenta}" th:classappend="${ruta.startsWith('/cuenta')} ? 'activo'"><svg th:replace="~{fragmentos :: icono('cuenta')}"></svg>Mi cuenta</a>
+    </div>
+</nav>
+</th:block>
+
+<div th:fragment="mensajes">
+    <div class="mensaje" th:if="${mensaje}" role="status"><svg th:replace="~{fragmentos :: icono('ok')}"></svg><p th:text="${mensaje}">Listo</p></div>
+    <div class="error" th:if="${error}" role="alert"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><p th:text="${error}">Error</p></div>
+</div>
+
+<!-- Errores generales de un formulario (los que no son de un campo en particular). -->
+<div th:fragment="errores-globales" class="error" th:if="${#fields.hasGlobalErrors()}">
+    <svg th:replace="~{fragmentos :: icono('alerta')}"></svg>
+    <div><p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p></div>
+</div>
+
+<!-- El script del filtro instantáneo (static/js/filtros.js). -->
+<script th:fragment="filtros" th:src="@{/js/filtros.js}" defer></script>
+
+</body>
+</html>

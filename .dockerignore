@@ -1,0 +1,9 @@
+# Lo que NO se copia al construir la imagen
+target/
+.env
+.git/
+docs/
+*.sql.gz
+respaldo-*.sql
+.vscode/
+.idea/

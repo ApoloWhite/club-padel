@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <h1>Algo no salió bien</h1>
+    <div class="error" th:text="${mensaje != null ? mensaje : (status == 404 ? 'La página no existe.' : (status == 403 ? 'No tenés permiso para entrar acá.' : 'Ocurrió un error inesperado.'))}">Error</div>
+    <a class="boton secundario" th:href="@{/}">Volver al inicio</a>
+</main>
+</body>
+</html>

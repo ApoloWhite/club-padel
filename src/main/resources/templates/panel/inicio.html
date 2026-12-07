@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Inicio')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <div class="cabecera">
+        <div>
+            <h1>Hoy en el club</h1>
+            <p th:text="${@formato.fechaLarga(hoy)}">Lunes 7 de diciembre</p>
+        </div>
+        <!-- Buscador de socios: lleva a la lista de socios ya filtrada -->
+        <form class="buscador" th:action="@{/admin/socios}" method="get" style="max-width:360px" role="search">
+            <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+            <input type="search" name="q" placeholder="Buscar socio por nombre o DNI" aria-label="Buscar socio">
+        </form>
+    </div>
+
+    <!-- Indicadores: cada número con su etiqueta y un detalle en texto -->
+    <div class="indicadores">
+        <div class="indicador">
+            <div class="etiqueta"><svg th:replace="~{fragmentos :: icono('socios')}"></svg>Socios activos</div>
+            <div class="valor" th:text="${sociosActivos}">42</div>
+            <div class="detalle"><a th:href="@{/admin/socios}">Ver socios</a></div>
+        </div>
+        <div class="indicador">
+            <div class="etiqueta"><svg th:replace="~{fragmentos :: icono('clases')}"></svg>Clases de hoy</div>
+            <div class="valor" th:text="${clasesHoy.size()}">5</div>
+            <div class="detalle" th:text="${anotadosHoy + ' anotados · ' + presentesHoy + ' presentes'}">12 anotados</div>
+        </div>
+        <div class="indicador">
+            <div class="etiqueta"><svg th:replace="~{fragmentos :: icono('plata')}"></svg>Cobrado este mes</div>
+            <div class="valor" th:text="${@formato.plata(cobradoMes)}">$ 0</div>
+            <div class="detalle">cuotas pagadas</div>
+        </div>
+        <div class="indicador" th:classappend="${!vencidas.isEmpty()} ? 'alerta'">
+            <div class="etiqueta"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg>Cuotas vencidas</div>
+            <div class="valor" th:text="${vencidas.size()}">0</div>
+            <div class="detalle" th:text="${vencidas.isEmpty() ? 'Todo al día' : 'Esos socios no pueden reservar'}">Todo al día</div>
+        </div>
+    </div>
+
+    <div class="dos-columnas">
+        <!-- Clases de hoy con su ocupación -->
+        <section class="tarjeta">
+            <div class="tarjeta-titulo"><h3>Clases de hoy</h3><a class="boton chico fantasma" th:href="@{/clases}">Ver detalle</a></div>
+            <p class="vacio" th:if="${clasesHoy.isEmpty()}">Hoy no hay clases.</p>
+            <div class="fila-lista" th:each="c : ${clasesHoy}" th:with="cupo=${c.clase().cupo()}">
+                <div>
+                    <strong class="num" th:text="${@formato.hora(c.clase().horaInicio())}">18:00</strong>
+                    <span class="ayuda" th:text="${' · ' + c.clase().profesor()}">· Lucía</span>
+                </div>
+                <div class="en-linea">
+                    <div class="barra" style="width:80px" th:classappend="${c.ocupados() >= cupo} ? 'lleno' : (${cupo - c.ocupados() == 1} ? 'poco')">
+                        <span th:style="${'width:' + @formato.porcentaje(c.ocupados(), cupo) + '%'}"></span>
+                    </div>
+                    <span class="num ayuda" th:text="${c.ocupados() + '/' + cupo}">2/4</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cuotas vencidas: a quién hay que cobrarle -->
+        <section class="tarjeta">
+            <div class="tarjeta-titulo"><h3>Cuotas vencidas</h3><a class="boton chico fantasma" th:href="@{/admin/cobros(estado='vencidas')}">Ver cobros</a></div>
+            <p class="vacio" th:if="${vencidas.isEmpty()}">No hay cuotas vencidas.</p>
+            <div class="fila-lista" th:each="q : ${vencidas}">
+                <div class="persona">
+                    <span class="avatar" th:text="${@formato.iniciales(nombres.get(q.idSocio()))}">AP</span>
+                    <div>
+                        <div class="nombre" th:text="${nombres.get(q.idSocio())}">Pérez, Ana</div>
+                        <div class="sub" th:text="${'Cuota ' + q.numeroCuota() + ' de ' + q.cantidadCuotas() + ' · venció el ' + @formato.fecha(q.fechaVencimientoCuota())}">Cuota</div>
+                    </div>
+                </div>
+                <a class="boton chico" th:href="@{/admin/cobros/{c}(c=${q.codigoCobro()})}" th:text="${'Cobrar ' + @formato.plata(q.monto())}">Cobrar</a>
+            </div>
+        </section>
+    </div>
+
+    <h2>Accesos rápidos</h2>
+    <div class="grilla">
+        <a class="tarjeta atajo" th:href="@{/admin/cobros/nuevo}"><span class="burbuja"><svg th:replace="~{fragmentos :: icono('cobros')}"></svg></span><div><strong>Vender un plan</strong><span>Cobrar y cargar los pases</span></div></a>
+        <a class="tarjeta atajo" th:href="@{/admin/socios/nuevo}"><span class="burbuja"><svg th:replace="~{fragmentos :: icono('socios')}"></svg></span><div><strong>Nuevo socio</strong><span>Alta con su cuenta</span></div></a>
+        <a class="tarjeta atajo" th:href="@{/admin/agenda/nueva}"><span class="burbuja"><svg th:replace="~{fragmentos :: icono('agenda')}"></svg></span><div><strong>Nuevo horario</strong><span>Agregar una clase semanal</span></div></a>
+        <a class="tarjeta atajo" th:href="@{/cancha}"><span class="burbuja"><svg th:replace="~{fragmentos :: icono('cancha')}"></svg></span><div><strong>Pantalla de la cancha</strong><span>Ingreso con DNI</span></div></a>
+    </div>
+</main>
+</body>
+</html>

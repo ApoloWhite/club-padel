@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Cobros')}"></head>
+<body>
+<header th:replace="~{fragmentos :: encabezado}"></header>
+<main class="contenido">
+    <div class="cabecera">
+        <div>
+            <h1>Cobros</h1>
+            <p th:text="${'Cobrado este mes: ' + @formato.plata(cobradoMes)}">Cobrado este mes</p>
+        </div>
+        <div class="acciones"><a class="boton" th:href="@{/admin/cobros/nuevo}"><svg th:replace="~{fragmentos :: icono('mas')}"></svg>Vender un plan</a></div>
+    </div>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <form class="barra-filtros" th:action="@{/admin/cobros}" method="get" role="search">
+        <div class="buscador">
+            <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Socio, plan o N.º de cobro" aria-label="Buscar">
+        </div>
+        <div class="chips">
+            <label class="chip"><input type="radio" name="estado" value="todos" th:checked="${estado == 'todos'}" onchange="this.form.submit()"><span>Todos</span></label>
+            <label class="chip"><input type="radio" name="estado" value="saldo" th:checked="${estado == 'saldo'}" onchange="this.form.submit()"><span>Con saldo</span></label>
+            <label class="chip"><input type="radio" name="estado" value="vencidas" th:checked="${estado == 'vencidas'}" onchange="this.form.submit()"><span th:text="${'Vencidas (' + cuotasVencidas + ')'}">Vencidas</span></label>
+            <label class="chip"><input type="radio" name="estado" value="pagados" th:checked="${estado == 'pagados'}" onchange="this.form.submit()"><span>Pagados</span></label>
+            <label class="chip"><input type="radio" name="estado" value="anulados" th:checked="${estado == 'anulados'}" onchange="this.form.submit()"><span>Anulados</span></label>
+        </div>
+        <button class="boton secundario" type="submit">Buscar</button>
+    </form>
+
+    <div class="tarjeta sin-resultados" th:if="${cobros.isEmpty()}">
+        <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>No hay cobros con esos filtros.
+    </div>
+    <div class="tabla-scroll" th:unless="${cobros.isEmpty()}">
+        <table>
+            <thead><tr><th>N.º</th><th>Socio</th><th>Plan</th><th>Fecha</th><th class="num">Total</th><th class="num">Saldo</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${cobros}" th:with="vencida=${!c.anulado() and c.cuotas().?[vencida()].size() > 0}">
+                <td class="num" th:text="${c.codigoCobro()}">1</td>
+                <td>
+                    <div class="persona">
+                        <span class="avatar" th:text="${@formato.iniciales(nombres.get(c.idSocio()))}">AP</span>
+                        <span class="nombre" th:text="${nombres.get(c.idSocio())}">Pérez, Ana</span>
+                    </div>
+                </td>
+                <td th:text="${c.descripcion()}">Pack 8</td>
+                <td class="num" th:text="${@formato.fecha(c.fechaHoraCobro().toLocalDate())}">7/12/2026</td>
+                <td class="num" th:text="${@formato.plata(c.montoTotal())}">$</td>
+                <td class="num" th:text="${c.anulado()} ? '—' : ${@formato.plata(c.saldo())}">$</td>
+                <td>
+                    <span th:if="${c.anulado()}" class="estado inactivo">Anulado</span>
+                    <span th:if="${vencida}" class="estado vencida">Cuota vencida</span>
+                    <span th:if="${!c.anulado() and !vencida and c.saldo().signum() > 0}" class="estado pendiente">Con saldo</span>
+                    <span th:if="${!c.anulado() and c.saldo().signum() == 0}" class="estado activo">Pagado</span>
+                </td>
+                <td><div class="acciones"><a class="boton chico secundario" th:href="@{/admin/cobros/{c}(c=${c.codigoCobro()})}">Ver</a></div></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

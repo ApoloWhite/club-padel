@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Ingresar')}"></head>
+<body>
+<main class="pantalla-login">
+    <div class="login">
+        <div class="marca-login">
+            <svg aria-hidden="true"><use th:href="@{/img/iconos.svg} + '#pelota'"/></svg>
+            <strong>Club de pádel</strong>
+            <span>Tus pases y clases, en un solo lugar</span>
+        </div>
+        <div class="tarjeta">
+            <h1 style="font-size:1.3rem;margin-bottom:1rem">Ingresar</h1>
+            <div class="error" th:if="${param.error}"><p>Email o contraseña incorrectos, o la cuenta está dada de baja.</p></div>
+            <div class="mensaje" th:if="${param.salio}"><p>Cerraste la sesión.</p></div>
+            <!-- th:action agrega solo el token CSRF que pide Spring Security -->
+            <form th:action="@{/login}" method="post">
+                <div class="campo">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+                </div>
+                <div class="campo">
+                    <label for="password">Contraseña</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="boton" type="submit">Ingresar</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
