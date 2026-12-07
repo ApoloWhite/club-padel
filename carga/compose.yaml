@@ -1,6 +1,7 @@
-# Entorno APARTE para las pruebas de carga: otra base, otro puerto (8081).
-# No toca tu base de desarrollo ni tus datos de demo.
+# ENTORNO DE PRUEBAS: otra base, otro puerto (8081). No toca la base del cliente.
+# Sirve para probar la rama `pruebas` y para las pruebas de carga y de seguridad.
 #   docker compose -f carga/compose.yaml -p padel-carga up --build -d
+#   CARGA_SOCIOS=300 docker compose -f carga/compose.yaml -p padel-carga up --build -d   (con 300 socios de carga)
 #   docker compose -f carga/compose.yaml -p padel-carga down -v      (al terminar: borra todo)
 # Las claves de acá son de prueba y solo se puede entrar desde esta computadora (127.0.0.1).
 services:
@@ -26,7 +27,7 @@ services:
       ADMIN_EMAIL: admin@carga.com
       ADMIN_PASSWORD: admin-carga-12345
       DATOS_DEMO: "true"
-      CARGA_SOCIOS: "300"
+      CARGA_SOCIOS: ${CARGA_SOCIOS:-0}
       TZ: America/Argentina/Buenos_Aires
     ports:
       - "127.0.0.1:8081:8080"

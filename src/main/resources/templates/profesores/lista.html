@@ -12,20 +12,33 @@
     <p th:if="${profesores.isEmpty()}">Todavía no hay profesores.</p>
     <div class="tabla-scroll" th:unless="${profesores.isEmpty()}">
         <table>
-            <thead><tr><th>Profesor</th><th>Documento</th><th>Email</th><th>Horarios de trabajo</th><th>Estado</th><th></th></tr></thead>
+            <thead><tr><th>Profesor</th><th>Documento</th><th>Días</th><th>Horarios de trabajo</th><th>Estado</th><th></th></tr></thead>
             <tbody>
             <tr th:each="p : ${profesores}">
-                <td th:text="${p.nombreCompleto()}">Lucía Gómez</td>
-                <td th:text="${p.tipoDni() + ' ' + p.dni()}">DNI</td>
-                <td th:text="${p.email()}">email</td>
                 <td>
-                    <span th:if="${p.disponibilidad().isEmpty()}" class="ayuda">Sin cargar</span>
-                    <div th:each="b : ${p.disponibilidad()}"
-                         th:text="${@formato.dia(b.diaSemana()) + ' ' + @formato.hora(b.horaDesde()) + '–' + @formato.hora(b.horaHasta())}">Lunes 08:00–12:00</div>
+                    <div class="persona">
+                        <span class="avatar" th:text="${@formato.iniciales(p.nombreCompleto())}">LG</span>
+                        <div><div class="nombre" th:text="${p.nombreCompleto()}">Lucía Gómez</div><div class="sub" th:text="${p.email()}">lucia@club.com</div></div>
+                    </div>
+                </td>
+                <td th:text="${p.tipoDni() + ' ' + p.dni()}">DNI 25111222</td>
+                <!-- Tira de la semana: de un vistazo, qué días trabaja (el detalle va en texto al lado) -->
+                <td>
+                    <div class="dias-semana" aria-hidden="true">
+                        <span th:each="d : ${dias}" th:classappend="${p.trabajaEl(d)} ? 'si'"
+                              th:text="${@formato.dia(d).substring(0, 1)}">L</span>
+                    </div>
+                </td>
+                <td>
+                    <span th:if="${p.disponibilidad().isEmpty()}" class="estado pendiente">Sin cargar</span>
+                    <div class="grupo-horario" th:each="g : ${p.horariosAgrupados()}">
+                        <strong th:text="${g.dias()}">Lun a Vie</strong>
+                        <span th:text="${g.horas()}">8 a 12 · 17 a 20</span>
+                    </div>
                 </td>
                 <td><span class="estado" th:classappend="${p.activo()} ? 'activo' : 'inactivo'"
                           th:text="${p.activo()} ? 'Activo' : 'De baja'">Activo</span></td>
-                <td><a class="boton chico secundario" th:href="@{/admin/profesores/{id}/editar(id=${p.idProfesor()})}">Editar</a></td>
+                <td><div class="acciones"><a class="boton chico secundario" th:href="@{/admin/profesores/{id}/editar(id=${p.idProfesor()})}">Editar</a></div></td>
             </tr>
             </tbody>
         </table>

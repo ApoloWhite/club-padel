@@ -30,12 +30,13 @@ La prueba crea cientos de socios. Para **no llenar tu base de desarrollo**, se u
 
 ```bash
 cd ~/Documentos/proyectos/padel
-docker compose -f carga/compose.yaml -p padel-carga up --build -d
+CARGA_SOCIOS=300 docker compose -f carga/compose.yaml -p padel-carga up --build -d
 ```
+- `CARGA_SOCIOS=300`: cuántos socios de prueba crear (sin esto, ninguno).
 - `-f carga/compose.yaml`: usa ese archivo en lugar del `compose.yaml` de siempre.
 - `-p padel-carga`: otro "proyecto": otros contenedores y otro volumen.
 
-Con `CARGA_SOCIOS: "300"`, al arrancar se crean (lo hace `demo/CargaMasiva.java`):
+Con `CARGA_SOCIOS=300`, al arrancar se crean (lo hace `demo/CargaMasiva.java`):
 - 300 socios: `carga1@club.com` … `carga300@club.com`, con la clave `carga12345` y un plan pagado;
 - clases abiertas de cupo 20 todos los días a las 9, 13 y 19 h.
 
