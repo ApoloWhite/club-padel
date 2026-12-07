@@ -243,10 +243,58 @@ Si cambiás código Java, apagá con `Ctrl + C` y volvé a correr `./mvnw spring
 
 Sirve para que un cliente use el sistema desde su casa **mientras tu computadora esté prendida**. Es para demos, no para producción.
 
-### Prender el túnel
+Hay dos formas de correr el túnel. Hacen lo mismo; elegí una.
 
-1. Prendé el sistema: `docker compose up -d`
-2. Prendé el túnel. Corre en un contenedor de Docker, así que no hay que instalar nada:
+| | Forma 1 · `cloudflared` instalado | Forma 2 · `cloudflared` en Docker |
+|---|---|---|
+| Instalar | Una vez, con `sudo` | Nada |
+| La terminal | Queda ocupada mientras dura el túnel | Queda libre |
+| Si reiniciás la PC | Hay que volver a correrlo | Vuelve solo (si Docker arranca solo) |
+
+En las dos, **primero prendé el sistema** y comprobá que anda en tu PC:
+
+```bash
+cd ~/Documentos/proyectos/padel
+docker compose up -d
+```
+Abrí <http://localhost:8080>: si ves el login, seguí.
+
+### Forma 1 · Con `cloudflared` instalado
+
+**Paso 1 · Instalarlo (solo la primera vez).** Cloudflare publica un instalador para Fedora:
+
+```bash
+sudo dnf install https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-x86_64.rpm
+```
+Comprobá que quedó instalado:
+```bash
+cloudflared --version        # muestra algo como "cloudflared version 2026.x.x"
+```
+
+**Paso 2 · Prender el túnel:**
+```bash
+cloudflared tunnel --url http://localhost:8080
+```
+- `tunnel`: crea un túnel desde tu PC hasta los servidores de Cloudflare.
+- `--url http://localhost:8080`: lo que va a mostrar ese túnel es tu sistema.
+- Es un "túnel rápido": no pide cuenta de Cloudflare.
+
+**Paso 3 · Copiar la dirección.** A los pocos segundos aparece un recuadro así:
+```
++--------------------------------------------------------------------------------------------+
+|  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
+|  https://palabras-al-azar.trycloudflare.com                                                |
++--------------------------------------------------------------------------------------------+
+```
+Esa dirección es la que le pasás al cliente. Probala vos primero en el celular, **con los datos móviles** (sin Wi-Fi), para estar seguro de que se ve desde afuera. Puede tardar unos 30 segundos en empezar a responder.
+
+**Paso 4 · Dejá la terminal abierta.** Mientras el túnel está activo, esa terminal muestra mensajes y no la podés usar. Si necesitás escribir otros comandos, abrí otra pestaña.
+
+**Paso 5 · Apagar el túnel:** en esa terminal, `Ctrl + C`. El cliente deja de poder entrar al instante; el sistema sigue andando en tu PC.
+
+### Forma 2 · Con `cloudflared` en Docker
+
+1. Prendé el túnel en un contenedor:
 
    ```bash
    docker run -d --name padel-tunel --network host --restart unless-stopped \
@@ -254,21 +302,19 @@ Sirve para que un cliente use el sistema desde su casa **mientras tu computadora
    ```
    - `--network host`: el contenedor usa la red de tu computadora, así llega a `localhost:8080`.
    - `--restart unless-stopped`: si se corta, Docker lo vuelve a prender.
-3. Buscá la dirección pública en sus registros:
+2. Buscá la dirección pública en sus registros (si hay varias, la última es la actual):
 
    ```bash
    docker logs padel-tunel 2>&1 | grep trycloudflare.com
    ```
-   Aparece algo como `https://palabras-al-azar.trycloudflare.com`. Esa es la dirección que le pasás al cliente.
+3. Para apagarlo:
 
-### Apagar el túnel
-
-```bash
-docker rm -f padel-tunel      # corta el acceso desde internet; el sistema sigue andando en tu PC
-```
+   ```bash
+   docker rm -f padel-tunel      # corta el acceso desde internet; el sistema sigue andando en tu PC
+   ```
 
 ### Tené en cuenta
-- **La dirección cambia cada vez que el túnel arranca**: si lo borrás y lo creás de nuevo, si se reinicia el contenedor y también **si reiniciás o apagás la computadora**. Cada vez, buscá la nueva con `docker logs padel-tunel 2>&1 | grep trycloudflare.com` y mandásela al cliente.
+- **La dirección cambia cada vez que el túnel arranca**: si lo borrás y lo creás de nuevo, si se reinicia el contenedor y también **si reiniciás o apagás la computadora**. Cada vez, copiá la nueva (Forma 1: en la terminal; Forma 2: con `docker logs`) y mandásela al cliente.
 - **Si apagás la computadora, el cliente se queda sin sistema.** Al prenderla, todo vuelve solo (`restart: unless-stopped`) **siempre que Docker arranque con la computadora**. Para eso, una sola vez: `sudo systemctl enable docker`. Si no, después de prenderla corré `sudo systemctl start docker`.
 - Que la computadora **no se suspenda** mientras el cliente lo usa.
 - Mostrá solo **datos de prueba**. Pasale al cliente los usuarios de prueba del README, no la clave del admin de tu `.env`.
