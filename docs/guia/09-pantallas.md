@@ -195,7 +195,14 @@ Está pensada **primero para celular**, en cuatro bloques:
    - `th:with` crea una variable que vale solo dentro de esa etiqueta.
    - La barra es un `<div>` de fondo claro con un `<span>` adentro, cuyo ancho es el porcentaje. `Formato.porcentaje` lo limita entre 0 y 100.
    - El número también está escrito en texto: la barra ayuda a ver, pero no es la única forma de enterarse.
-2. **Mis próximas clases**, con el botón de cancelar:
+2. **Mis clases, en tres grupos** (hoy, próximas y canceladas). El controlador separa la lista de `reservaService.proximas(...)` con tres filtros:
+   ```java
+   model.addAttribute("deHoy", desdeHoy.stream()
+           .filter(r -> r.fechaClase().equals(hoy) && r.estado() != EstadoReserva.CANCELADA).toList());
+   ```
+   Las tres usan el mismo fragmento `fila-reserva(r)` de `fragmentos.html`. Así la fila se escribe una sola vez, y si cambia, cambia en los tres lugares. Las canceladas van en un `<details>`: queda cerrado hasta que el socio lo toca.
+
+   Cada fila tiene el botón de cancelar:
    ```html
    <button th:text="${r.devuelvePaseSiCancela()} ? 'Cancelar' : 'Cancelar (pierde el pase)'">
    ```

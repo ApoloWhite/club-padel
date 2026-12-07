@@ -358,3 +358,10 @@ fieldset.paso > legend { padding: 0; }
 .grupo-horario { display: flex; gap: .6rem; align-items: baseline; white-space: nowrap; line-height: 1.7; }
 .grupo-horario strong { min-width: 5.5rem; font-weight: 650; }
 .grupo-horario span { color: var(--suave); font-variant-numeric: tabular-nums; }
+
+/* ---------- 16. Pantalla del socio: clases de hoy destacadas y canceladas apagadas */
+.clases-hoy { border-left: 4px solid var(--verde-700); }
+details.canceladas { margin-top: 1rem; }
+details.canceladas summary { cursor: pointer; }
+.reserva.cancelada { opacity: .6; }
+.reserva.cancelada .hora { text-decoration: line-through; }

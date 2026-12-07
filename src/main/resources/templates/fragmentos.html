@@ -107,5 +107,21 @@
 <!-- El script del filtro instantáneo (static/js/filtros.js). -->
 <script th:fragment="filtros" th:src="@{/js/filtros.js}" defer></script>
 
+
+<!-- Una reserva del socio: almanaque, horario, profesor y "Cancelar" (si todavía se puede) o su estado -->
+<div th:fragment="fila-reserva(r)" class="reserva" th:classappend="${r.estado().name() == 'CANCELADA'} ? 'cancelada'">
+    <div class="almanaque"><small th:text="${@formato.diaCorto(r.fechaClase())}">Lun</small><strong th:text="${r.fechaClase().dayOfMonth}">8</strong></div>
+    <div class="info">
+        <div class="hora" th:text="${@formato.hora(r.horaInicio()) + ' a ' + @formato.hora(r.horaFin())}">18:00 a 19:30</div>
+        <div class="sub" th:text="${@formato.diaRelativo(r.fechaClase()) + ' · ' + r.profesor()}">Hoy · Lucía Gómez</div>
+    </div>
+    <span class="estado" th:classappend="${r.estado()}" th:text="${r.estado().etiqueta}" th:unless="${r.cancelable()}">Presente</span>
+    <form th:if="${r.cancelable()}" method="post" th:action="@{/socio/cancelar}"
+          th:attr="data-confirmar=${r.devuelvePaseSiCancela()} ? null : 'Ya pasó el límite: si cancelás, perdés el pase. ¿Cancelar igual?'">
+        <input type="hidden" name="idReserva" th:value="${r.idReserva()}">
+        <button class="boton chico secundario" type="submit"
+                th:text="${r.devuelvePaseSiCancela()} ? 'Cancelar' : 'Cancelar (pierde el pase)'">Cancelar</button>
+    </form>
+</div>
 </body>
 </html>

@@ -47,25 +47,26 @@
         </div>
     </div>
 
-    <!-- 2. MIS PRÓXIMAS CLASES -->
-    <h2>Mis próximas clases</h2>
-    <div class="tarjeta" th:if="${proximas.isEmpty()}"><p class="vacio" style="margin:0">Todavía no reservaste ninguna clase. Elegí una abajo.</p></div>
-    <div class="tarjeta" th:unless="${proximas.isEmpty()}">
-        <div class="reserva" th:each="r : ${proximas}">
-            <div class="almanaque"><small th:text="${@formato.diaCorto(r.fechaClase())}">Lun</small><strong th:text="${r.fechaClase().dayOfMonth}">8</strong></div>
-            <div class="info">
-                <div class="hora" th:text="${@formato.hora(r.horaInicio()) + ' a ' + @formato.hora(r.horaFin())}">18:00 a 19:30</div>
-                <div class="sub" th:text="${@formato.diaRelativo(r.fechaClase()) + ' · ' + r.profesor()}">Hoy · Lucía Gómez</div>
-            </div>
-            <span class="estado" th:classappend="${r.estado()}" th:text="${r.estado().etiqueta}" th:unless="${r.cancelable()}">Presente</span>
-            <form th:if="${r.cancelable()}" method="post" th:action="@{/socio/cancelar}"
-                  th:attr="data-confirmar=${r.devuelvePaseSiCancela()} ? null : 'Ya pasó el límite: si cancelás, perdés el pase. ¿Cancelar igual?'">
-                <input type="hidden" name="idReserva" th:value="${r.idReserva()}">
-                <button class="boton chico secundario" type="submit"
-                        th:text="${r.devuelvePaseSiCancela()} ? 'Cancelar' : 'Cancelar (pierde el pase)'">Cancelar</button>
-            </form>
-        </div>
+    <!-- 2. MIS CLASES, en tres grupos: hoy, próximas y canceladas -->
+    <!-- 2.a HOY: destacada, porque es lo que más importa -->
+    <h2>Mis clases de hoy</h2>
+    <div class="tarjeta" th:if="${deHoy.isEmpty()}"><p class="vacio" style="margin:0">Hoy no tenés clases.</p></div>
+    <div class="tarjeta clases-hoy" th:unless="${deHoy.isEmpty()}">
+        <th:block th:each="r : ${deHoy}"><div th:replace="~{fragmentos :: fila-reserva(${r})}"></div></th:block>
     </div>
+
+    <!-- 2.b PRÓXIMAS: de mañana en adelante -->
+    <h2>Mis próximas clases</h2>
+    <div class="tarjeta" th:if="${proximas.isEmpty()}"><p class="vacio" style="margin:0">No tenés clases reservadas para los próximos días. Elegí una abajo.</p></div>
+    <div class="tarjeta" th:unless="${proximas.isEmpty()}">
+        <th:block th:each="r : ${proximas}"><div th:replace="~{fragmentos :: fila-reserva(${r})}"></div></th:block>
+    </div>
+
+    <!-- 2.c CANCELADAS: cerradas por defecto, para que no molesten -->
+    <details class="tarjeta canceladas" th:unless="${canceladas.isEmpty()}">
+        <summary><strong>Clases canceladas</strong> <span class="ayuda" th:text="'(' + ${canceladas.size()} + ')'">(2)</span></summary>
+        <th:block th:each="r : ${canceladas}"><div th:replace="~{fragmentos :: fila-reserva(${r})}"></div></th:block>
+    </details>
 
     <!-- 3. RESERVAR: filtros por día, turno, profesor y lugares libres (filtros.js) -->
     <h2>Reservar una clase</h2>

@@ -5,6 +5,8 @@ import com.clubpadel.padel.cobros.CobroService;
 import com.clubpadel.padel.compartido.ReglaNegocioException;
 import com.clubpadel.padel.planes.PasesService;
 import com.clubpadel.padel.reservas.ClaseParaReservar;
+import com.clubpadel.padel.reservas.EstadoReserva;
+import com.clubpadel.padel.reservas.ReservaDatos;
 import com.clubpadel.padel.reservas.ReservaService;
 import com.clubpadel.padel.socios.SocioDatos;
 import com.clubpadel.padel.socios.SocioService;
@@ -67,7 +69,14 @@ class SocioController {
         model.addAttribute("plan", pasesService.planVigente(socio.idSocio(), hoy).orElse(null));
         model.addAttribute("cuotas", cobroService.cuotasPendientes(socio.idSocio()));
         model.addAttribute("cuotaVencida", cobroService.tieneCuotaVencida(socio.idSocio()));
-        model.addAttribute("proximas", reservaService.proximas(socio.idSocio()));
+        // Las reservas de hoy en adelante, en tres grupos para no mezclar las canceladas con las que valen
+        List<ReservaDatos> desdeHoy = reservaService.proximas(socio.idSocio());
+        model.addAttribute("deHoy", desdeHoy.stream()
+                .filter(r -> r.fechaClase().equals(hoy) && r.estado() != EstadoReserva.CANCELADA).toList());
+        model.addAttribute("proximas", desdeHoy.stream()
+                .filter(r -> r.fechaClase().isAfter(hoy) && r.estado() != EstadoReserva.CANCELADA).toList());
+        model.addAttribute("canceladas", desdeHoy.stream()
+                .filter(r -> r.estado() == EstadoReserva.CANCELADA).toList());
         model.addAttribute("historial", reservaService.historial(socio.idSocio(), 10));
         model.addAttribute("clasesPorDia", clasesPorDia);
         return "reservas/socio";

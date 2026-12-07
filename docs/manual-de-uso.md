@@ -160,7 +160,12 @@ El socio entra con su email y clave y ve **una sola pantalla** con todo:
 1. **Su plan**: cuántos pases le quedan, cuándo vence y hasta cuántas horas antes puede cancelar sin perder el pase.
    - Si no tiene plan, ve un aviso para comprar uno en el club.
    - Si debe una cuota vencida, ve un aviso en rojo.
-2. **Mis próximas clases**, con el botón para cancelar:
+2. **Sus clases, en tres grupos:**
+   - **Mis clases de hoy**: destacadas con una línea verde. Si no tiene, dice "Hoy no tenés clases".
+   - **Mis próximas clases**: de mañana en adelante.
+   - **Clases canceladas**: cerradas, con la cantidad entre paréntesis. Se abren tocándolas, y se ven tachadas.
+
+   En hoy y próximas está el botón para cancelar:
    - **"Cancelar"**: está a tiempo y **recupera el pase**.
    - **"Cancelar (pierde el pase)"**: ya pasó el límite. Se libera el lugar, pero el pase se pierde.
 3. **Reservar una clase**: las clases de los próximos 7 días, agrupadas por día ("Hoy", "Mañana", …), con una barra y los lugares libres.
