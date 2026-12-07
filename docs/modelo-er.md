@@ -26,15 +26,6 @@ Cuenta para iniciar sesión. Se guarda en nuestra base (PostgreSQL); Spring Secu
 
 El administrador no tiene tabla propia: es un Usuario con rol ADMIN.
 
-### Categoria
-Nivel de juego del socio: Primera, Segunda, Tercera, Cuarta, Quinta, Sexta, Séptima, Octava, Novena y Principiante.
-
-| Atributo | Clave / restricción | Nota |
-|---|---|---|
-| idCategoria | PK | |
-| nombre | UNIQUE | |
-| orden | UNIQUE | 1 = Primera … 10 = Principiante. Sirve para ordenar y comparar |
-
 ### Socio
 | Atributo | Clave / restricción | Nota |
 |---|---|---|
@@ -45,7 +36,6 @@ Nivel de juego del socio: Primera, Segunda, Tercera, Cuarta, Quinta, Sexta, Sép
 | apellido | | |
 | telefono | | |
 | idUsuario | FK → Usuario, UNIQUE | El email y la contraseña están en Usuario |
-| idCategoria | FK → Categoria | Obligatorio |
 
 ### Profesor
 | Atributo | Clave / restricción | Nota |
@@ -184,7 +174,6 @@ Devolución manual de pases, por ejemplo si el club suspende una clase.
 |---|---|
 | Usuario – Socio | 1 a 0..1 |
 | Usuario – Profesor | 1 a 0..1 |
-| Categoria – Socio | 1 a 0..N |
 | Profesor – DisponibilidadProfesor | 1 a 0..N |
 | Profesor – Agenda | 0..1 a 0..N (una agenda puede no tener profesor todavía) |
 | Socio – Cobro | 1 a 0..N |
@@ -237,14 +226,13 @@ Una tabla no puede revisar filas de otra, así que estas no las garantiza la bas
 ## Pendientes
 
 - [ ] ¿Sacar `codigoPlan` de Cobro? Está repetido. (Por ahora se mantiene.)
-- [ ] ¿Cada clase de la Agenda es de una categoría? ¿Puede anotarse en categorías cercanas? (para después)
 - [ ] ¿Las clases se dan en canchas concretas? Si es así, agregar la entidad Cancha. (Por ahora no.)
 
 ### Decisiones tomadas al construir el sistema
-- [x] Categorías 5 a 9: "Quinta" … "Novena".
 - [x] Agenda semanal que se repite entre fechaDesde y fechaHasta. Las clases no se guardan: se calculan.
 - [x] La duración de cada clase sale de horaInicio y horaFin de su Agenda (no es fija).
 - [x] Las cuotas del club vencen cada 30 días; la primera se paga al cobrar.
 - [x] Finalizar una agenda cancela las reservas posteriores y devuelve sus pases.
 - [x] (6/12/2026) El profesor de la Agenda es opcional: se puede crear el horario sin profesor y asignarlo después. Los socios pueden reservar igual; ven "Profesor a confirmar".
 - [x] La pantalla de la cancha la abren el admin o un profesor (no hay rol "cancha").
+- [x] (7/12/2026) Se quitaron las categorías: la entidad Categoria y el atributo idCategoria de Socio ya no existen (migración V4).

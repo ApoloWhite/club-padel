@@ -1,8 +1,6 @@
 package com.clubpadel.padel.socios;
 
 import com.clubpadel.padel.compartido.ReglaNegocioException;
-import com.clubpadel.padel.socios.internal.Categoria;
-import com.clubpadel.padel.socios.internal.CategoriaRepository;
 import com.clubpadel.padel.socios.internal.Socio;
 import com.clubpadel.padel.socios.internal.SocioRepository;
 import com.clubpadel.padel.usuarios.Rol;
@@ -11,7 +9,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,12 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class SocioService {
 
     private final SocioRepository socios;
-    private final CategoriaRepository categorias;
     private final UsuarioService usuarioService;
 
-    public SocioService(SocioRepository socios, CategoriaRepository categorias, UsuarioService usuarioService) {
+    public SocioService(SocioRepository socios, UsuarioService usuarioService) {
         this.socios = socios;
-        this.categorias = categorias;
         this.usuarioService = usuarioService;
     }
 
@@ -39,7 +34,7 @@ public class SocioService {
         }
         Long idUsuario = usuarioService.crear(email, contrasena, Rol.SOCIO);
         Socio socio = new Socio(datos.tipoDni(), datos.dni().trim(), datos.nombre().trim(),
-                datos.apellido().trim(), datos.telefono(), idUsuario, categoria(datos.idCategoria()));
+                datos.apellido().trim(), datos.telefono(), idUsuario);
         return socios.save(socio).getIdSocio();
     }
 
@@ -50,7 +45,7 @@ public class SocioService {
             throw new ReglaNegocioException("Ya existe otro socio con " + datos.tipoDni() + " " + datos.dni() + ".");
         }
         socio.actualizar(datos.tipoDni(), datos.dni().trim(), datos.nombre().trim(), datos.apellido().trim(),
-                datos.telefono(), categoria(datos.idCategoria()));
+                datos.telefono());
         usuarioService.cambiarEmail(socio.getIdUsuario(), email);
     }
 
@@ -103,36 +98,15 @@ public class SocioService {
         return socios.count();
     }
 
-    @Transactional(readOnly = true)
-    public List<CategoriaDatos> categorias() {
-        return categorias.findAllByOrderByOrdenAsc().stream()
-                .map(c -> new CategoriaDatos(c.getIdCategoria(), c.getNombre(), c.getOrden()))
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public Map<Long, CategoriaDatos> categoriasPorId() {
-        return categorias().stream().collect(Collectors.toMap(CategoriaDatos::idCategoria, Function.identity()));
-    }
-
     private SocioDatos aDatos(Socio s) {
         return new SocioDatos(s.getIdSocio(), s.getTipoDni(), s.getDni(), s.getNombre(), s.getApellido(),
                 s.getTelefono(), s.getIdUsuario(), usuarioService.emailDe(s.getIdUsuario()),
-                usuarioService.estaActivo(s.getIdUsuario()),
-                s.getCategoria().getIdCategoria(), s.getCategoria().getNombre());
+                usuarioService.estaActivo(s.getIdUsuario()));
     }
 
     private Socio buscar(Long idSocio) {
         return socios.findById(idSocio)
                 .orElseThrow(() -> new ReglaNegocioException("No existe el socio " + idSocio + "."));
-    }
-
-    private Categoria categoria(Long idCategoria) {
-        if (idCategoria == null) {
-            throw new ReglaNegocioException("Elegí una categoría.");
-        }
-        return categorias.findById(idCategoria)
-                .orElseThrow(() -> new ReglaNegocioException("No existe la categoría " + idCategoria + "."));
     }
 
     private static void validar(DatosSocio d) {

@@ -5,12 +5,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
@@ -45,28 +42,22 @@ public class Socio {
     @Column(nullable = false, unique = true)
     private Long idUsuario;
 
-    /** La categoría sí es de este módulo, así que se puede relacionar como objeto. */
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_categoria")
-    private Categoria categoria;
-
     protected Socio() {
     }
 
     public Socio(TipoDni tipoDni, String dni, String nombre, String apellido, String telefono,
-                 Long idUsuario, Categoria categoria) {
+                 Long idUsuario) {
         this.idUsuario = idUsuario;
-        actualizar(tipoDni, dni, nombre, apellido, telefono, categoria);
+        actualizar(tipoDni, dni, nombre, apellido, telefono);
     }
 
     public void actualizar(TipoDni tipoDni, String dni, String nombre, String apellido,
-                           String telefono, Categoria categoria) {
+                           String telefono) {
         this.tipoDni = tipoDni;
         this.dni = dni;
         this.nombre = nombre;
         this.apellido = apellido;
         this.telefono = telefono;
-        this.categoria = categoria;
     }
 
     public Long getIdSocio() { return idSocio; }
@@ -76,5 +67,4 @@ public class Socio {
     public String getApellido() { return apellido; }
     public String getTelefono() { return telefono; }
     public Long getIdUsuario() { return idUsuario; }
-    public Categoria getCategoria() { return categoria; }
 }

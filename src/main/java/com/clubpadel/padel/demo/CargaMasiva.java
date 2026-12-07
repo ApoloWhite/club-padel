@@ -7,14 +7,12 @@ import com.clubpadel.padel.cobros.MedioPago;
 import com.clubpadel.padel.compartido.TipoDni;
 import com.clubpadel.padel.planes.PlanDatos;
 import com.clubpadel.padel.planes.PlanService;
-import com.clubpadel.padel.socios.CategoriaDatos;
 import com.clubpadel.padel.socios.DatosSocio;
 import com.clubpadel.padel.socios.SocioService;
 import com.clubpadel.padel.usuarios.UsuarioService;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Comparator;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,7 +68,6 @@ class CargaMasiva implements ApplicationRunner {
             return;
         }
         crearClasesAbiertas();
-        List<CategoriaDatos> categorias = socioService.categorias();
         int creados = 0;
         for (int i = 1; i <= cantidad; i++) {
             String email = "carga" + i + "@club.com";
@@ -78,7 +75,7 @@ class CargaMasiva implements ApplicationRunner {
                 continue;
             }
             Long idSocio = socioService.crear(new DatosSocio(TipoDni.DNI, String.valueOf(60_000_000 + i), "Socio",
-                    "Carga " + i, null, categorias.get(i % categorias.size()).idCategoria()), email, CLAVE_CARGA);
+                    "Carga " + i, null), email, CLAVE_CARGA);
             cobroService.registrarCompra(idSocio, plan.codigoPlan(), 1, MedioPago.EFECTIVO, idAdmin);
             if (++creados % 100 == 0) {
                 log.info("Carga masiva: {} socios creados…", creados);

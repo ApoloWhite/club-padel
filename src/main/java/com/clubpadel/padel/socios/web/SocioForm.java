@@ -34,9 +34,6 @@ public class SocioForm {
     @Size(max = 30, message = "Máximo 30 caracteres.")
     private String telefono;
 
-    @NotNull(message = "Elegí una categoría.")
-    private Long idCategoria;
-
     @NotBlank(message = "El email es obligatorio.")
     @Email(message = "El email no es válido.")
     @Size(max = 100, message = "Máximo 100 caracteres.")
@@ -52,13 +49,12 @@ public class SocioForm {
         f.nombre = s.nombre();
         f.apellido = s.apellido();
         f.telefono = s.telefono();
-        f.idCategoria = s.idCategoria();
         f.email = s.email();
         return f;
     }
 
     public DatosSocio aDatos() {
-        return new DatosSocio(tipoDni, dni, nombre, apellido, telefono, idCategoria);
+        return new DatosSocio(tipoDni, dni, nombre, apellido, telefono);
     }
 
     public TipoDni getTipoDni() { return tipoDni; }
@@ -71,8 +67,6 @@ public class SocioForm {
     public void setApellido(String apellido) { this.apellido = apellido; }
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
-    public Long getIdCategoria() { return idCategoria; }
-    public void setIdCategoria(Long idCategoria) { this.idCategoria = idCategoria; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
     public String getContrasena() { return contrasena; }

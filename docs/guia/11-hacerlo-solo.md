@@ -108,9 +108,9 @@ Están ordenados de menor a mayor dificultad. Cada uno toca las mismas piezas qu
 4. **Regalar un plan** sin cobro. El modelo ya lo permite: un `PlanActual` sin `Cobro`.
    - Botón en `pases-socio.html` que llame a `pasesService.crearPlanActual(...)`.
    - Pensá: ¿hace falta registrar quién lo regaló? ¿Dónde?
-5. **Clases por categoría** (quedó pendiente en el modelo).
-   - Agregar `id_categoria` opcional a `agenda`.
-   - Al reservar, controlar que la categoría del socio esté cerca de la de la clase.
+5. **Clases por nivel** (las categorías se quitaron en V4; si algún día el club las quiere de nuevo).
+   - Una migración nueva que cree la tabla `nivel` y agregue `id_nivel` opcional a `socio` y a `agenda`.
+   - Al reservar, controlar que el nivel del socio esté cerca del de la clase.
    - Pensá: ¿qué módulo tiene que preguntarle a cuál? ¿Aparece un ciclo?
 
 ## 11.4 Dónde seguir aprendiendo

@@ -41,14 +41,6 @@
         </div>
         <div class="fila">
             <div class="campo">
-                <label for="idCategoria">Categoría</label>
-                <select id="idCategoria" th:field="*{idCategoria}" required>
-                    <option value="">Elegí…</option>
-                    <option th:each="c : ${categorias}" th:value="${c.idCategoria()}" th:text="${c.nombre()}">Cuarta</option>
-                </select>
-                <div class="error-campo" th:errors="*{idCategoria}"></div>
-            </div>
-            <div class="campo">
                 <label for="telefono">Teléfono</label>
                 <input id="telefono" th:field="*{telefono}" type="tel">
                 <div class="error-campo" th:errors="*{telefono}"></div>

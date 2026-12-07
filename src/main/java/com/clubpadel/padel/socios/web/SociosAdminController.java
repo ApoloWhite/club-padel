@@ -32,17 +32,15 @@ class SociosAdminController {
     @ModelAttribute
     void datosComunes(Model model) {
         model.addAttribute("tiposDni", TipoDni.values());
-        model.addAttribute("categorias", socioService.categorias());
     }
 
     /**
      * Lista con buscador y filtros. Todos son opcionales y se combinan:
-     * /admin/socios?q=perez&estado=activos&categoria=4
+     * /admin/socios?q=perez&estado=activos
      */
     @GetMapping
     String lista(@RequestParam(required = false) String q,
-                 @RequestParam(defaultValue = "activos") String estado,
-                 @RequestParam(required = false) Long categoria, Model model) {
+                 @RequestParam(defaultValue = "activos") String estado, Model model) {
         List<SocioDatos> todos = socioService.buscar(q);
         List<SocioDatos> filtrados = todos.stream()
                 .filter(s -> switch (estado) {
@@ -50,11 +48,9 @@ class SociosAdminController {
                     case "baja" -> !s.activo();
                     default -> true;                                   // "todos"
                 })
-                .filter(s -> categoria == null || categoria.equals(s.idCategoria()))
                 .toList();
         model.addAttribute("q", q);
         model.addAttribute("estado", estado);
-        model.addAttribute("categoria", categoria);
         model.addAttribute("socios", filtrados);
         model.addAttribute("totalActivos", todos.stream().filter(SocioDatos::activo).count());
         model.addAttribute("totalBaja", todos.stream().filter(s -> !s.activo()).count());

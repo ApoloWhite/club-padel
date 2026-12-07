@@ -183,7 +183,7 @@ ver admin /admin/socios/1/editar     # 200, y en el navegador no dice "De baja"
 **En la terminal:**
 ```bash
 enviar admin /admin/socios/nuevo tipoDni=DNI dni=77000002 'nombre=<script>alert(1)</script>' \
-       apellido=Prueba 'telefono=<img src=x onerror=alert(2)>' idCategoria=1 email=xss2@carga.com contrasena=clave12345
+       apellido=Prueba 'telefono=<img src=x onerror=alert(2)>' email=xss2@carga.com contrasena=clave12345
 
 # Cómo llega el nombre en el HTML
 pagina admin "/admin/socios?q=Prueba&estado=todos" | grep -o '&lt;script&gt;alert(1)&lt;/script&gt;' | head -1

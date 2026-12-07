@@ -94,8 +94,7 @@ class FlujoCompletoTest {
     }
 
     Long nuevoSocio(String dni) {
-        Long idCategoria = socioService.categorias().getFirst().idCategoria();
-        return socioService.crear(new DatosSocio(TipoDni.DNI, dni, "Ana", "Pérez", null, idCategoria),
+        return socioService.crear(new DatosSocio(TipoDni.DNI, dni, "Ana", "Pérez", null),
                 "socio" + dni + "@prueba.com", "clave12345");
     }
 

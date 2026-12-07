@@ -58,7 +58,7 @@ Así la regla se cumple sola: si alguien la rompe, la compilación con pruebas (
 2. **Entre módulos se guardan números de id, no objetos JPA.** La entidad `Reserva` tiene `Long idSocio`, no `@ManyToOne Socio socio`.
    - En la base **sí** hay clave foránea (`REFERENCES socio`), así que la integridad está garantizada.
    - En Java, cada módulo es dueño de sus tablas.
-   - Dentro de un mismo módulo sí se usan relaciones JPA: `Socio` tiene `@ManyToOne Categoria`, porque ambas son del módulo `socios`.
+   - Dentro de un mismo módulo sí se pueden usar relaciones JPA (`@ManyToOne`). Por ejemplo, `Socio` tenía `@ManyToOne Categoria` porque las dos eran del módulo `socios` (las categorías se quitaron después, ver capítulo 4.4).
 3. **Las dependencias van en una sola dirección.** No puede haber ciclos.
 4. **Cuando un módulo de abajo necesita avisar algo a uno de arriba, publica un evento.** Lo explicamos en 2.5.
 

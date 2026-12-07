@@ -68,7 +68,7 @@ MALO='<script>alert(1)</script>'          # el nombre admite hasta 50 caracteres
 IMG='<img src=x onerror=alert(2)>'          # el teléfono, hasta 30
 t=$(token $ADM /admin/socios/nuevo)
 curl -s -b $ADM -c $ADM -o /dev/null --data-urlencode "nombre=$MALO" --data-urlencode "apellido=Xss" --data-urlencode "telefono=$IMG" \
-  --data "tipoDni=DNI&dni=77000001&idCategoria=1&email=xss@carga.com&contrasena=clave12345&_csrf=$t" $B/admin/socios/nuevo
+  --data "tipoDni=DNI&dni=77000001&email=xss@carga.com&contrasena=clave12345&_csrf=$t" $B/admin/socios/nuevo
 si 'docker exec padel-carga-db-1 psql -U padel padel -tAc "select count(*) from socio where apellido = '"'"'Xss'"'"'" | grep -q 1' "el socio con el nombre malicioso se guardó (para poder probarlo)"
 lista=$(pagina $ADM "/admin/socios?q=Xss&estado=todos")
 ficha=$(pagina $ADM "/admin/socios/$(docker exec padel-carga-db-1 psql -U padel padel -tAc "select id_socio from socio where apellido = 'Xss'")/editar")

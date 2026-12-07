@@ -90,7 +90,7 @@ Para dejar de dar un horario, usá **Finalizar** con la fecha de la última clas
 
 ### Paso 4 · Dar de alta a los socios
 **Menú → Socios → Nuevo socio**
-- Nombre, apellido, documento, categoría, teléfono, email y contraseña inicial.
+- Nombre, apellido, documento, teléfono, email y contraseña inicial.
 - Pasale al socio su email y esa clave. Después puede cambiarla él mismo desde **Mi cuenta**.
 
 ## 3. El día a día del administrador
@@ -103,7 +103,7 @@ Al entrar, el administrador ve **"Hoy en el club"**:
 - un buscador de socios y accesos rápidos a lo más usado.
 
 ### Buscar y filtrar
-- **Socios:** buscá por nombre, apellido o DNI, y filtrá por categoría y por estado (activos, de baja o todos). Los filtros quedan en la dirección: podés guardarla en favoritos.
+- **Socios:** buscá por nombre, apellido o DNI, y filtrá por estado (activos, de baja o todos). Los filtros quedan en la dirección: podés guardarla en favoritos.
 - **Cobros:** buscá por socio, plan o número de cobro, y filtrá: **Con saldo** (deben algo), **Vencidas**, **Pagados** o **Anulados**.
 - **Agenda:** filtrá al instante por día, profesor y turno.
 - **Clases:** elegí el día con las flechas o el calendario, y el profesor con el desplegable.

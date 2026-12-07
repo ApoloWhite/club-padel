@@ -78,12 +78,11 @@ class ConcurrenciaTest {
         Long idAgenda = agendaService.crear(new DatosAgenda(null, DayOfWeek.MONDAY, LocalTime.of(18, 0),
                 LocalTime.of(19, 0), 4, LUNES, null));
         Long codigoPlan = planService.crear(new DatosPlan("Pack 4", null, 4, 30, 2, new BigDecimal("32000")));
-        Long idCategoria = socioService.categorias().getFirst().idCategoria();
 
         List<Long> socios = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
             Long id = socioService.crear(new DatosSocio(TipoDni.DNI, "5000000" + String.format("%02d", i), "Socio",
-                    "N" + i, null, idCategoria), "concurrente" + i + "@prueba.com", "clave12345");
+                    "N" + i, null), "concurrente" + i + "@prueba.com", "clave12345");
             cobroService.registrarCompra(id, codigoPlan, 1, MedioPago.EFECTIVO, idAdmin);
             socios.add(id);
         }

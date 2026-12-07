@@ -115,9 +115,8 @@ Socios usa el primero:
 ```html
 <form class="barra-filtros" th:action="@{/admin/socios}" method="get" role="search">
     <input type="search" name="q" th:value="${q}" placeholder="Nombre, apellido o DNI">
-    <select name="categoria" onchange="this.form.submit()"> ... </select>   <!-- al cambiar, busca -->
     <label class="chip"><input type="radio" name="estado" value="activos"
-           th:checked="${estado == 'activos'}" onchange="this.form.submit()"><span>Activos</span></label>
+           th:checked="${estado == 'activos'}" data-autoenviar><span>Activos</span></label>   <!-- al cambiar, busca -->
 ```
 - La búsqueda es GET porque no cambia datos. Así la dirección (`/admin/socios?q=ana&estado=todos`) se puede guardar o compartir.
 - `th:value` y `th:checked` vuelven a poner lo que buscaste, para que no se borre al recargar.
@@ -128,7 +127,7 @@ El controlador recibe los filtros, todos opcionales:
 @GetMapping
 String lista(@RequestParam(required = false) String q,
              @RequestParam(defaultValue = "activos") String estado,    // si no viene, "activos"
-             @RequestParam(required = false) Long categoria, Model model) {
+             Model model) {
     List<SocioDatos> todos = socioService.buscar(q);
     List<SocioDatos> filtrados = todos.stream()
             .filter(s -> switch (estado) {          // switch que devuelve un valor (Java 14+)
@@ -136,7 +135,6 @@ String lista(@RequestParam(required = false) String q,
                 case "baja" -> !s.activo();
                 default -> true;
             })
-            .filter(s -> categoria == null || categoria.equals(s.idCategoria()))
             .toList();
 ```
 `cobros/lista.html` funciona igual, con los filtros "Con saldo", "Vencidas", "Pagados" y "Anulados".
@@ -170,9 +168,8 @@ La misma plantilla sirve para **crear y editar**:
 - `required` es una validación **del navegador**: avisa antes de enviar. Es una comodidad, no seguridad, porque se puede saltear. La validación real es la del servidor.
 
 ```html
-<select id="idCategoria" th:field="*{idCategoria}" required>
-    <option value="">Elegí…</option>
-    <option th:each="c : ${categorias}" th:value="${c.idCategoria()}" th:text="${c.nombre()}">Cuarta</option>
+<select id="tipoDni" th:field="*{tipoDni}">
+    <option th:each="t : ${tiposDni}" th:value="${t}" th:text="${t}">DNI</option>
 </select>
 ```
 Con `th:field` en el `<select>`, Thymeleaf marca solo la opción que coincide con el valor guardado.

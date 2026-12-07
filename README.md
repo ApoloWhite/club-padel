@@ -1,7 +1,7 @@
 # Club de pádel · Sistema de gestión
 
 Sistema web para administrar un club de pádel:
-- socios, profesores y categorías;
+- socios y profesores;
 - planes de pases y cobros en cuotas;
 - agenda semanal de clases;
 - reservas con descuento de pases;
@@ -116,7 +116,7 @@ src/main/java/com/clubpadel/padel/
 ├── PadelApplication.java   arranque
 ├── compartido/             piezas que usan todos (errores, formatos, reloj)
 ├── usuarios/               cuentas, roles y seguridad
-├── socios/                 socios y categorías
+├── socios/                 socios
 ├── profesores/             profesores y sus horarios de trabajo
 ├── planes/                 catálogo de planes y pases de cada socio
 ├── cobros/                 cobros y cuotas

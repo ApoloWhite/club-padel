@@ -10,7 +10,6 @@ import com.clubpadel.padel.planes.PlanService;
 import com.clubpadel.padel.profesores.DatosProfesor;
 import com.clubpadel.padel.profesores.ProfesorService;
 import com.clubpadel.padel.reservas.ReservaService;
-import com.clubpadel.padel.socios.CategoriaDatos;
 import com.clubpadel.padel.socios.DatosSocio;
 import com.clubpadel.padel.socios.SocioService;
 import com.clubpadel.padel.usuarios.UsuarioService;
@@ -108,12 +107,9 @@ class DatosDemo implements ApplicationRunner {
         }
 
         // Socios
-        Long ana = socioService.crear(new DatosSocio(TipoDni.DNI, "30111222", "Ana", "Pérez", "11 4444-0001",
-                categoria("Cuarta")), "ana@club.com", CLAVE_DEMO);
-        Long juan = socioService.crear(new DatosSocio(TipoDni.DNI, "31222333", "Juan", "Díaz", "11 4444-0002",
-                categoria("Sexta")), "juan@club.com", CLAVE_DEMO);
-        socioService.crear(new DatosSocio(TipoDni.DNI, "32333444", "Sofía", "López", null,
-                categoria("Principiante")), "sofia@club.com", CLAVE_DEMO);
+        Long ana = socioService.crear(new DatosSocio(TipoDni.DNI, "30111222", "Ana", "Pérez", "11 4444-0001"), "ana@club.com", CLAVE_DEMO);
+        Long juan = socioService.crear(new DatosSocio(TipoDni.DNI, "31222333", "Juan", "Díaz", "11 4444-0002"), "juan@club.com", CLAVE_DEMO);
+        socioService.crear(new DatosSocio(TipoDni.DNI, "32333444", "Sofía", "López", null), "sofia@club.com", CLAVE_DEMO);
 
         // Cobros: Ana compra el Pack 8 al contado; Juan el Pack 4 en 2 cuotas. Sofía no tiene plan.
         cobroService.registrarCompra(ana, pack8, 1, MedioPago.EFECTIVO, idAdmin);
@@ -125,12 +121,5 @@ class DatosDemo implements ApplicationRunner {
 
         log.info("Datos de ejemplo cargados. Usuarios: lucia@club.com, martin@club.com, ana@club.com, "
                 + "juan@club.com, sofia@club.com (clave {})", CLAVE_DEMO);
-    }
-
-    private Long categoria(String nombre) {
-        return socioService.categorias().stream()
-                .filter(c -> c.nombre().equals(nombre))
-                .map(CategoriaDatos::idCategoria)
-                .findFirst().orElseThrow();
     }
 }

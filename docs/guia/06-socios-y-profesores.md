@@ -8,11 +8,10 @@ Estos dos módulos tienen la estructura más "de manual". Si entendés `socios` 
 socios/
 ├── DatosSocio.java        record de ENTRADA: lo que se carga en el alta o la edición
 ├── SocioDatos.java        record de SALIDA: lo que el módulo muestra a los demás
-├── CategoriaDatos.java    record de salida para las categorías
 ├── SocioService.java      API pública
 ├── internal/
-│   ├── Socio.java, Categoria.java                  entidades
-│   └── SocioRepository.java, CategoriaRepository.java
+│   ├── Socio.java              entidad
+│   └── SocioRepository.java
 └── web/
     ├── SocioForm.java               lo que viaja desde el formulario HTML
     └── SociosAdminController.java   las pantallas
@@ -25,13 +24,13 @@ socios/
 | `SocioForm` | `web` | Recibir lo que escribió la persona. Es mutable (Spring llama a sus setters) y tiene las reglas de formato (`@Email`, `@NotBlank`) |
 | `DatosSocio` | API | Llevar esos datos al servicio. Es inmutable (record) y no sabe nada de la web |
 | `Socio` | `internal` | La fila de la base. Solo la toca el propio módulo |
-| `SocioDatos` | API | Lo que ven los demás módulos y las pantallas. Inmutable, con datos ya combinados (incluye email y categoría) |
+| `SocioDatos` | API | Lo que ven los demás módulos y las pantallas. Inmutable, con datos ya combinados (incluye el email y si está activo) |
 
 ## 6.2 Los records
 
 ```java
 public record DatosSocio(TipoDni tipoDni, String dni, String nombre, String apellido,
-                         String telefono, Long idCategoria) { }
+                         String telefono) { }
 ```
 Un `record` declara en una línea una clase con:
 - campos `private final`;
@@ -42,7 +41,7 @@ Un `record` declara en una línea una clase con:
 Se pueden agregar métodos:
 
 ```java
-public record SocioDatos(Long idSocio, ..., String categoria) {
+public record SocioDatos(Long idSocio, ..., String email, boolean activo) {
     public String nombreCompleto() { return apellido + ", " + nombre; }   // "Pérez, Ana"
 }
 ```
@@ -52,30 +51,22 @@ public record SocioDatos(Long idSocio, ..., String categoria) {
 ```java
 @Column(nullable = false, unique = true)
 private Long idUsuario;                     // la cuenta: es de OTRO módulo → se guarda el número
-
-@ManyToOne(fetch = FetchType.LAZY, optional = false)
-@JoinColumn(name = "id_categoria")
-private Categoria categoria;                // la categoría: es de ESTE módulo → relación JPA
 ```
-Esta es la regla 2 del capítulo 2, aplicada:
-- `@ManyToOne` significa que muchos socios tienen una categoría.
-- `LAZY` significa que la categoría se carga de la base **recién cuando se usa**. Si listás socios y no mostrás la categoría, no se consulta.
-- `@JoinColumn` indica la columna de la clave foránea.
+Esta es la regla 2 del capítulo 2, aplicada: la cuenta es del módulo `usuarios`, así que el socio guarda **el número**, no el objeto.
+
+> **Historia:** al principio el socio tenía una **categoría** (Primera, Segunda… Principiante), guardada como relación JPA `@ManyToOne`, porque las categorías eran del mismo módulo. El club decidió no usarlas y se quitaron con la migración `V4__quitar_categorias.sql` (ver 4.4). Es un buen ejemplo de cómo se saca algo de un sistema que ya está en uso: **con una migración nueva**, sin tocar las viejas.
 
 ```java
-public Socio(TipoDni tipoDni, String dni, ..., Long idUsuario, Categoria categoria) {
+public Socio(TipoDni tipoDni, String dni, ..., Long idUsuario) {
     this.idUsuario = idUsuario;
-    actualizar(tipoDni, dni, nombre, apellido, telefono, categoria);   // reutiliza el método de edición
+    actualizar(tipoDni, dni, nombre, apellido, telefono);   // reutiliza el método de edición
 }
 ```
-El constructor reutiliza `actualizar(...)` para no repetir las mismas seis asignaciones.
-
-`Categoria` no tiene constructor público ni setters: las categorías se cargan por migración y no se editan desde el programa.
+El constructor reutiliza `actualizar(...)` para no repetir las mismas cinco asignaciones.
 
 ## 6.4 `internal/SocioRepository.java`
 
 ```java
-@EntityGraph(attributePaths = "categoria")
 @Query("""
         select s from Socio s
         where lower(s.nombre) like lower(concat('%', :texto, '%'))
@@ -98,7 +89,7 @@ public Long crear(DatosSocio datos, String email, String contrasena) {
         throw new ReglaNegocioException("Ya existe un socio con " + ...);
     }
     Long idUsuario = usuarioService.crear(email, contrasena, Rol.SOCIO); // 3. cuenta (otro módulo)
-    Socio socio = new Socio(..., idUsuario, categoria(datos.idCategoria()));
+    Socio socio = new Socio(..., idUsuario);
     return socios.save(socio).getIdSocio();                            // 4. guardar
 }
 ```
@@ -176,7 +167,6 @@ class SociosAdminController {       // sin "public": nadie más lo usa
 @ModelAttribute                     // se ejecuta ANTES de cada método de este controlador
 void datosComunes(Model model) {
     model.addAttribute("tiposDni", TipoDni.values());        // para el <select> de tipo de documento
-    model.addAttribute("categorias", socioService.categorias());
 }
 ```
 El **Model** es la "mochila" de datos que el controlador le pasa a la plantilla. Lo que se agrega con `addAttribute("nombre", valor)` se usa en el HTML como `${nombre}`.
