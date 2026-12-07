@@ -59,6 +59,28 @@ private void controlarProfesor(Long idProfesor, Agenda agenda) {
     if (seSuperpone) { throw new ReglaNegocioException(... + " ya tiene una clase que se superpone."); }
 }
 ```
+Para el formulario hay además `crearVarios(List<DatosAgenda>)`: crea el mismo horario en varios días. Como toda la clase es `@Transactional`, si un día falla se deshacen también los que ya se habían guardado (**todo o nada**). El mensaje dice qué día falló, por ejemplo "Domingo: Ese horario no está dentro de la disponibilidad de Lucía Gómez.".
+
+```java
+for (DatosAgenda d : horarios) {
+    try {
+        ids.add(crear(d));
+    } catch (ReglaNegocioException e) {           // se vuelve a lanzar con el día adelante:
+        throw new ReglaNegocioException(nombreDia(d.diaSemana()) + ": " + e.getMessage());
+    }                                             // al salir con excepción, Spring hace rollback
+}
+```
+
+**El formulario (`AgendaForm`) ya no pide dos horas escritas.** Recibe `dias` (una lista), `hora`, `minutos` y `duracion` (en minutos), y calcula el fin:
+```java
+public LocalTime horaInicio() { return LocalTime.of(hora, minutos); }
+public LocalTime horaFin()    { return horaInicio().plusMinutes(duracion); }
+public boolean terminaAntesDeMedianoche() { return hora * 60 + minutos + duracion < 24 * 60; }
+```
+Hace falta `terminaAntesDeMedianoche`, porque `LocalTime` "da la vuelta": 23:00 + 90 minutos da 00:30, que sería *anterior* al inicio.
+
+En la pantalla, la semana de cada profesor se dibuja con el fragmento `semana` (capítulo 9) y `static/js/agenda-form.js` marca la clase nueva y avisa si no entra. Es solo una ayuda: el servidor vuelve a controlar todo.
+
 Esta es la regla 1 del modelo: **el profesor es opcional**, pero si hay uno, el horario tiene que caer dentro de su disponibilidad y no pisarse con otra agenda suya. `anyMatch` responde "¿alguno cumple?".
 
 - Las reglas del profesor están en **un solo método**, `controlarProfesor`, que usan tanto `crear` como `asignarProfesor`. Así no pueden quedar distintas.

@@ -6,6 +6,8 @@ import com.clubpadel.padel.profesores.ProfesorService;
 import jakarta.validation.Valid;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.stream.IntStream;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,6 +34,8 @@ class ProfesoresAdminController {
     void datosComunes(Model model) {
         model.addAttribute("tiposDni", TipoDni.values());
         model.addAttribute("dias", DayOfWeek.values());
+        // De 06:00 a 23:30, cada media hora: para elegir los horarios de trabajo sin escribirlos
+        model.addAttribute("mediasHoras", IntStream.range(12, 48).mapToObj(m -> LocalTime.of(m / 2, m % 2 * 30)).toList());
     }
 
     @GetMapping
@@ -91,13 +95,13 @@ class ProfesoresAdminController {
     }
 
     @PostMapping("/{id}/disponibilidad")
-    String agregarDisponibilidad(@PathVariable Long id, @RequestParam(required = false) DayOfWeek dia,
+    String agregarDisponibilidad(@PathVariable Long id, @RequestParam(required = false) List<DayOfWeek> dias,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") LocalTime desde,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") LocalTime hasta,
                                  RedirectAttributes flash) {
         try {
-            profesorService.agregarDisponibilidad(id, dia, desde, hasta);
-            flash.addFlashAttribute("mensaje", "Horario agregado.");
+            profesorService.agregarDisponibilidad(id, dias, desde, hasta);
+            flash.addFlashAttribute("mensaje", dias.size() == 1 ? "Horario agregado." : "Horario agregado en " + dias.size() + " días.");
         } catch (ReglaNegocioException e) {
             flash.addFlashAttribute("error", e.getMessage());
         }

@@ -4,58 +4,118 @@
 <body>
 <header th:replace="~{fragmentos :: encabezado}"></header>
 <main class="contenido">
-    <h1>Nuevo horario de clase</h1>
-    <form class="formulario tarjeta" method="post" th:action="@{/admin/agenda/nueva}" th:object="${form}">
+    <div class="cabecera">
+        <div>
+            <h1>Nuevo horario de clase</h1>
+            <p>Se repite todas las semanas. Podés crearlo en varios días a la vez.</p>
+        </div>
+    </div>
+
+    <form class="formulario-agenda" method="post" th:action="@{/admin/agenda/nueva}" th:object="${form}" id="form-agenda">
         <div th:replace="~{fragmentos :: errores-globales}"></div>
-        <div class="campo">
-            <label for="idProfesor">Profesor</label>
-            <select id="idProfesor" th:field="*{idProfesor}">
-                <option value="">Sin profesor por ahora</option>
-                <option th:each="p : ${profesores}" th:value="${p.idProfesor()}" th:text="${p.nombreCompleto()}">Lucía</option>
-            </select>
-            <div class="error-campo" th:errors="*{idProfesor}"></div>
-            <p class="ayuda">Es opcional: lo podés asignar después desde la lista de la agenda.</p>
+        <div class="dos-columnas">
+            <section class="tarjeta">
+                <!-- 1. Días: se puede marcar más de uno -->
+                <fieldset class="paso">
+                    <legend class="titulo-paso">1. ¿Qué días? <small>(uno o varios)</small></legend>
+                    <div class="chips envolver">
+                        <label class="chip dia" th:each="d : ${dias}">
+                            <input type="checkbox" name="dias" th:value="${d}" th:checked="${form.dias.contains(d)}">
+                            <span th:text="${@formato.dia(d).substring(0, 3)}">Lun</span>
+                        </label>
+                    </div>
+                    <div class="error-campo" th:errors="*{dias}"></div>
+                </fieldset>
+
+                <!-- 2. Hora de inicio: un toque para la hora y otro para los minutos -->
+                <fieldset class="paso">
+                    <legend class="titulo-paso">2. ¿A qué hora empieza?</legend>
+                    <div class="chips horas" role="radiogroup" aria-label="Hora">
+                        <label class="chip" th:each="h : ${horas}">
+                            <input type="radio" name="hora" th:value="${h}" th:checked="${form.hora == h}">
+                            <span th:text="${h}">18</span>
+                        </label>
+                    </div>
+                    <div class="chips envolver" role="radiogroup" aria-label="Minutos" style="margin-top:.5rem">
+                        <label class="chip" th:each="m : ${ {0, 15, 30, 45} }">
+                            <input type="radio" name="minutos" th:value="${m}" th:checked="${form.minutos == m}">
+                            <span th:text="${m == 0 ? ':00' : ':' + m}">:00</span>
+                        </label>
+                    </div>
+                    <div class="error-campo" th:errors="*{hora}"></div>
+                </fieldset>
+
+                <!-- 3. Duración: la hora de fin se calcula sola -->
+                <fieldset class="paso">
+                    <legend class="titulo-paso">3. ¿Cuánto dura?</legend>
+                    <div class="chips envolver" role="radiogroup" aria-label="Duración">
+                        <label class="chip" th:each="m : ${ {60, 90, 120} }">
+                            <input type="radio" name="duracion" th:value="${m}" th:checked="${form.duracion == m}">
+                            <span th:text="${m == 60 ? '1 hora' : (m == 90 ? '1 h 30' : '2 horas')}">1 h 30</span>
+                        </label>
+                    </div>
+                    <div class="error-campo" th:errors="*{duracion}"></div>
+                </fieldset>
+
+                <p class="resumen-horario" aria-live="polite" id="resumen">Elegí los días y la hora.</p>
+
+                <div class="fila">
+                    <div class="campo">
+                        <label for="cupo">Cupo (alumnos)</label>
+                        <input id="cupo" th:field="*{cupo}" type="number" min="1" max="20" required>
+                        <div class="error-campo" th:errors="*{cupo}"></div>
+                    </div>
+                    <div class="campo">
+                        <label for="fechaDesde">Desde</label>
+                        <input id="fechaDesde" th:field="*{fechaDesde}" type="date" required>
+                        <div class="error-campo" th:errors="*{fechaDesde}"></div>
+                    </div>
+                    <div class="campo">
+                        <label for="fechaHasta">Hasta <small class="ayuda">(opcional)</small></label>
+                        <input id="fechaHasta" th:field="*{fechaHasta}" type="date">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Profesor: OPCIONAL. Al elegir uno se ve su semana. -->
+            <section class="tarjeta">
+                <fieldset class="paso">
+                    <legend class="titulo-paso">4. Profesor <small>(opcional: lo podés asignar después)</small></legend>
+                    <div class="tarjetas-opcion">
+                        <label class="opcion">
+                            <input type="radio" name="idProfesor" value="" th:checked="${form.idProfesor == null}">
+                            <span><strong>Sin profesor por ahora</strong><small>Se muestra "Profesor a confirmar"</small></span>
+                        </label>
+                        <label class="opcion" th:each="p : ${profesores}">
+                            <input type="radio" name="idProfesor" th:value="${p.idProfesor()}" th:checked="${form.idProfesor == p.idProfesor()}">
+                            <span><strong th:text="${p.nombreCompleto()}">Lucía Gómez</strong>
+                                <small th:text="${p.disponibilidad().isEmpty() ? 'Sin días de trabajo cargados' : 'Trabaja: ' + @formato.diasCortos(p.disponibilidad().![diaSemana()])}">Trabaja: Lun, Mar</small></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- La semana de cada profesor (se muestra solo la del elegido) -->
+                <div th:each="p : ${profesores}" th:data-semana-de="${p.idProfesor()}" th:data-nombre="${p.nombreCompleto()}" hidden>
+                    <h3 style="margin-bottom:.5rem" th:text="${'La semana de ' + p.nombre()}">La semana de Lucía</h3>
+                    <div th:replace="~{fragmentos :: semana(${dias}, ${p.disponibilidad()}, ${clasesPorProfesor.get(p.idProfesor())})}"></div>
+                    <div class="leyenda">
+                        <span><i class="l-disp"></i>Trabaja</span>
+                        <span><i class="l-clase"></i>Ya tiene clase</span>
+                        <span><i class="l-nueva"></i>La clase nueva</span>
+                    </div>
+                </div>
+                <div class="aviso" id="aviso-profesor" hidden><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><p></p></div>
+                <div class="mensaje" id="ok-profesor" hidden><svg th:replace="~{fragmentos :: icono('ok')}"></svg><p></p></div>
+                <p class="ayuda" id="ayuda-sin-profesor">Sin profesor no se controla nada más: lo asignás desde la lista de la agenda cuando lo sepas.</p>
+            </section>
         </div>
-        <div class="fila">
-            <div class="campo">
-                <label for="diaSemana">Día</label>
-                <select id="diaSemana" th:field="*{diaSemana}" required>
-                    <option th:each="d : ${dias}" th:value="${d}" th:text="${@formato.dia(d)}">Lunes</option>
-                </select>
-            </div>
-            <div class="campo">
-                <label for="horaInicio">Empieza</label>
-                <input id="horaInicio" th:field="*{horaInicio}" type="time" required>
-                <div class="error-campo" th:errors="*{horaInicio}"></div>
-            </div>
-            <div class="campo">
-                <label for="horaFin">Termina</label>
-                <input id="horaFin" th:field="*{horaFin}" type="time" required>
-                <div class="error-campo" th:errors="*{horaFin}"></div>
-            </div>
-            <div class="campo">
-                <label for="cupo">Cupo</label>
-                <input id="cupo" th:field="*{cupo}" type="number" min="1" required>
-                <div class="error-campo" th:errors="*{cupo}"></div>
-            </div>
-        </div>
-        <div class="fila">
-            <div class="campo">
-                <label for="fechaDesde">Desde</label>
-                <input id="fechaDesde" th:field="*{fechaDesde}" type="date" required>
-                <div class="error-campo" th:errors="*{fechaDesde}"></div>
-            </div>
-            <div class="campo">
-                <label for="fechaHasta">Hasta (opcional)</label>
-                <input id="fechaHasta" th:field="*{fechaHasta}" type="date">
-            </div>
-        </div>
-        <p class="ayuda">El horario tiene que estar dentro de los días y horas de trabajo del profesor.</p>
-        <div class="en-linea">
-            <button class="boton" type="submit">Guardar</button>
+
+        <div class="en-linea" style="margin-top:.5rem">
+            <button class="boton" type="submit">Crear horario</button>
             <a class="boton secundario" th:href="@{/admin/agenda}">Volver</a>
         </div>
     </form>
 </main>
+<script th:src="@{/js/agenda-form.js}" defer></script>
 </body>
 </html>

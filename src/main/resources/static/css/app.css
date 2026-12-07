@@ -296,3 +296,57 @@ form.boton-form { display: inline; }
     .clase > form .boton { width: 100%; }
     .indicador .valor { font-size: 1.7rem; }
 }
+
+/* ---------- 14. Semana de un profesor (grilla de 07:00 a 23:00) y formulario de horarios */
+.semana { display: grid; grid-template-columns: 1.6rem repeat(7, minmax(0, 1fr)); gap: 4px; }
+.semana-regla { position: relative; margin-top: 1.6rem; height: 320px; }
+.semana-regla span { position: absolute; right: 2px; transform: translateY(-50%); font-size: .7rem; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.semana-titulo { text-align: center; font-size: .78rem; font-weight: 700; color: var(--suave); height: 1.6rem; line-height: 1.6rem; }
+.semana-cuerpo {
+    position: relative; height: 320px; border-radius: 8px; background-color: var(--fondo);
+    /* una línea suave cada 4 horas: 8, 12, 16 y 20 */
+    background-image: linear-gradient(to bottom, transparent calc(6.25% - 1px), var(--linea) 6.25%, transparent calc(6.25% + 1px),
+        transparent calc(31.25% - 1px), var(--linea) 31.25%, transparent calc(31.25% + 1px),
+        transparent calc(56.25% - 1px), var(--linea) 56.25%, transparent calc(56.25% + 1px),
+        transparent calc(81.25% - 1px), var(--linea) 81.25%, transparent calc(81.25% + 1px));
+}
+.bloque-disponible, .bloque-clase, .bloque-nuevo {
+    position: absolute; left: 3px; right: 3px; border-radius: 6px; overflow: hidden;
+    font-size: .7rem; font-weight: 650; line-height: 1.2; padding: 2px 3px; text-align: center; font-variant-numeric: tabular-nums;
+}
+.bloque-disponible { background: var(--verde-100); border: 1px solid var(--verde-200); color: var(--verde-800); }
+.bloque-clase { left: 7px; right: 7px; background: var(--verde-700); color: var(--blanco); box-shadow: 0 0 0 2px var(--blanco); }
+.bloque-nuevo { left: 5px; right: 5px; background: var(--aviso-fondo); border: 2px dashed var(--aviso-barra); color: var(--aviso); z-index: 2; }
+.bloque-nuevo.mal { background: var(--error-fondo); border-color: var(--error-barra); color: var(--error); }
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .82rem; color: var(--suave); margin-top: .6rem; }
+.leyenda span { display: inline-flex; align-items: center; gap: .35rem; }
+.leyenda i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.leyenda .l-disp { background: var(--verde-100); border: 1px solid var(--verde-200); }
+.leyenda .l-clase { background: var(--verde-700); }
+.leyenda .l-nueva { background: var(--aviso-fondo); border: 1.5px dashed var(--aviso-barra); }
+
+.paso { margin-bottom: 1.3rem; }
+.paso > .titulo-paso { display: block; font-weight: 700; margin-bottom: .45rem; }
+.paso > .titulo-paso small { font-weight: 500; color: var(--suave); }
+.chips.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.3rem, 1fr)); overflow: visible; }
+.chips.horas .chip span { min-width: 0; width: 100%; }
+.resumen-horario { font-size: 1.05rem; font-weight: 700; color: var(--verde-800); background: var(--verde-50); border: 1px solid var(--verde-200); border-radius: var(--radio-chico); padding: .6rem .85rem; margin-bottom: 1rem; }
+.tarjetas-opcion { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: .5rem; }
+.opcion { position: relative; display: block; cursor: pointer; }
+.opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opcion > span { display: block; border: 1.5px solid var(--linea); border-radius: var(--radio-chico); padding: .6rem .75rem; background: var(--blanco); height: 100%; }
+.opcion strong { display: block; }
+.opcion small { color: var(--suave); }
+.opcion input:checked + span { border-color: var(--verde-700); background: var(--verde-50); box-shadow: inset 0 0 0 1px var(--verde-700); }
+.opcion input:focus-visible + span { outline: 3px solid #9fd6c2; outline-offset: 2px; }
+.chip-quitar { display: inline-flex; align-items: center; gap: .3rem; background: var(--verde-50); border: 1px solid var(--verde-200); border-radius: 999px; padding: .15rem .3rem .15rem .7rem; font-size: .88rem; }
+.chip-quitar button { border: 0; background: none; cursor: pointer; color: var(--suave); font-size: 1.1rem; line-height: 1; padding: 0 .3rem; border-radius: 50%; }
+.chip-quitar button:hover { background: var(--error-fondo); color: var(--error); }
+@media (max-width: 640px) {
+    .semana-regla, .semana-cuerpo { height: 260px; }
+    .bloque-disponible, .bloque-clase, .bloque-nuevo { font-size: .62rem; padding: 1px; }
+    .bloque-nuevo { font-size: 0; }
+}
+fieldset.paso { border: 0; padding: 0; margin: 0 0 1.3rem; min-width: 0; }
+fieldset.paso > legend { padding: 0; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

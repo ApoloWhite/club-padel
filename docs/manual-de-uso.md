@@ -50,8 +50,9 @@ Hacelo **en este orden**, porque cada paso necesita el anterior:
 ### Paso 1 · Cargar los profesores
 **Menú → Profesores → Nuevo profesor**
 1. Completá nombre, apellido, documento, email y una contraseña inicial de 8 caracteres o más. Con ese email y esa clave entra el profesor.
-2. Al guardar, se abre su ficha. En **"Días y horarios de trabajo"** agregá los bloques en que trabaja: día, de, a y **Agregar**.
-   - Ejemplo: lunes 08:00 a 12:00, y otro bloque lunes 17:00 a 21:00.
+2. Al guardar, se abre su ficha. En **"Días y horarios de trabajo"** ves su semana como un almanaque: una columna por día, con los bloques en que trabaja.
+   - Para agregar: marcá uno o varios días, elegí **de** y **a** (cada media hora) y tocá **Agregar**. Ejemplo: Lun a Vie, de 08:00 a 12:00. Si trabaja mañana y tarde, cargá los dos bloques por separado.
+   - Para quitar un bloque, tocá la **×** al lado de él.
    - Sin horarios cargados no se le pueden asignar clases.
 
 ### Paso 2 · Crear los planes que vende el club
@@ -70,7 +71,12 @@ Hacelo **en este orden**, porque cada paso necesita el anterior:
 
 ### Paso 3 · Armar la agenda semanal de clases
 **Menú → Agenda → Nuevo horario**
-- Elegí día, hora de inicio, hora de fin y cupo (cuántos alumnos), y desde qué fecha.
+Se completa en pasos, tocando opciones en vez de escribir:
+1. **¿Qué días?** Marcá uno o varios: Lun, Mié y Vie crea los tres horarios de una vez.
+2. **¿A qué hora empieza?** Tocá la hora (7 a 22) y los minutos (:00, :15, :30 o :45).
+3. **¿Cuánto dura?** 1 hora, 1 h 30 o 2 horas. La hora de fin se calcula sola, y arriba ves el resumen, por ejemplo "Lun, Mié, Vie · 18:00 a 19:30".
+4. Cupo (cuántos alumnos) y desde qué fecha.
+5. **Profesor:** al elegirlo aparece **su semana**, con sus horarios de trabajo, las clases que ya tiene y la clase nueva marcada. Si no entra, te avisa antes de guardar, por ejemplo: "Lucía Gómez no trabaja el domingo de 10:00 a 11:30".
 - El **profesor es opcional**. Si todavía no sabés quién la da, dejá "Sin profesor por ahora". Los socios pueden reservarla igual y ven "Profesor a confirmar".
 - Para asignarlo después: en **Agenda**, la clase aparece con la etiqueta "Sin profesor". Elegí el profesor en el desplegable de esa fila y tocá **Asignar**. Con el filtro "Sin profesor" ves todas las que faltan.
 - "Hasta" es opcional. Si lo dejás vacío, el horario se repite todas las semanas sin fin.

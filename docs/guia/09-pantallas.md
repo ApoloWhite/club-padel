@@ -412,3 +412,22 @@ BigDecimal cobradoEntre(@Param("desde") LocalDateTime desde, @Param("hasta") Loc
 - Tres indicadores: clases, anotados (de cuántos lugares) y presentes. Los totales se calculan en el **controlador**, no en la plantilla: así la plantilla solo muestra.
 - Cada clase es una tarjeta con su barra de ocupación y sus alumnos, con un círculo de iniciales (`@formato.iniciales("Pérez, Ana")` → `"AP"`) y su estado.
 - Un buscador filtra los alumnos al instante (9.9).
+
+## 9.12 La semana de un profesor: el fragmento `semana`
+
+Se usa en la ficha del profesor y en el formulario de nuevo horario:
+```html
+<div th:replace="~{fragmentos :: semana(${dias}, ${profesor.disponibilidad()}, null)}"></div>
+```
+Recibe los días, los bloques de trabajo y, opcionalmente, las clases ya asignadas. Dibuja una columna por día, de 07:00 a 23:00:
+```html
+<div class="semana-cuerpo">                                   <!-- position: relative; height: 320px -->
+    <div class="bloque-disponible" th:each="b : ${bloques.?[diaSemana() == #root.d]}"
+         th:style="${'top:' + @formato.arriba(b.horaDesde()) + '%;height:' + @formato.alto(b.horaDesde(), b.horaHasta()) + '%'}"
+         th:text="${@formato.horaCorta(b.horaDesde()) + '–' + @formato.horaCorta(b.horaHasta())}">8–12</div>
+```
+- `bloques.?[condición]` es una **selección**: se queda con los bloques de ese día. `#root.d` es la variable `d` del `th:each` de afuera.
+- Cada bloque se ubica con `position: absolute`: `@formato.arriba(08:00)` da 6.25 (%), porque 08:00 está a 1 hora de 16 desde las 07:00. `@formato.alto(...)` da el alto en %.
+- La grilla es solo visual (`aria-hidden`). Para los lectores de pantalla, la misma información va en un texto oculto con la clase `solo-lector`.
+
+**Otra restricción de Thymeleaf 3.1:** tampoco se pueden llamar beans (`@formato`) dentro de `th:attr`. Por eso los textos que usan `@formato` van con `th:text`, por ejemplo en un `<span class="solo-lector">`.

@@ -1,11 +1,14 @@
 package com.clubpadel.padel.agenda.web;
 
+import com.clubpadel.padel.agenda.AgendaDatos;
 import com.clubpadel.padel.agenda.AgendaService;
 import com.clubpadel.padel.compartido.ReglaNegocioException;
 import com.clubpadel.padel.profesores.ProfesorService;
 import jakarta.validation.Valid;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -35,6 +38,12 @@ class AgendaAdminController {
         model.addAttribute("dias", DayOfWeek.values());
         model.addAttribute("profesores", profesorService.listar().stream().filter(p -> p.activo()).toList());
         model.addAttribute("hoy", agendaService.hoy());
+        // Para la grilla de cada profesor: sus clases que siguen vigentes
+        LocalDate hoy = agendaService.hoy();
+        model.addAttribute("clasesPorProfesor", agendaService.listar().stream()
+                .filter(a -> a.tieneProfesor() && (a.fechaHasta() == null || !a.fechaHasta().isBefore(hoy)))
+                .collect(Collectors.groupingBy(AgendaDatos::idProfesor)));
+        model.addAttribute("horas", IntStream.rangeClosed(7, 22).boxed().toList());
     }
 
     @GetMapping
@@ -53,16 +62,20 @@ class AgendaAdminController {
 
     @PostMapping("/nueva")
     String crear(@Valid @ModelAttribute("form") AgendaForm form, BindingResult errores, RedirectAttributes flash) {
+        if (!form.terminaAntesDeMedianoche()) {
+            errores.reject("medianoche", "La clase tiene que terminar antes de la medianoche.");
+        }
         if (errores.hasErrors()) {
             return "agenda/form";
         }
+        int creados;
         try {
-            agendaService.crear(form.aDatos());
+            creados = agendaService.crearVarios(form.aDatos()).size();
         } catch (ReglaNegocioException e) {
             errores.reject("regla", e.getMessage());
             return "agenda/form";
         }
-        flash.addFlashAttribute("mensaje", "Horario de clase creado.");
+        flash.addFlashAttribute("mensaje", creados == 1 ? "Horario de clase creado." : "Se crearon " + creados + " horarios de clase.");
         return "redirect:/admin/agenda";
     }
 

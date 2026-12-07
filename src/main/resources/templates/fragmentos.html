@@ -72,6 +72,37 @@
     <div><p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p></div>
 </div>
 
+<!--
+  La semana de un profesor, como un almanaque: una columna por día, de 07:00 a 23:00.
+  - bloques: sus días y horas de trabajo (verde claro).
+  - clases: las clases que ya tiene asignadas (verde oscuro). Puede ser null.
+  La posición y el alto de cada bloque se calculan con @formato.arriba y @formato.alto (en %).
+  data-dia y data-desde/hasta (en minutos) los usa agenda-form.js para avisar si la clase nueva entra.
+-->
+<div th:fragment="semana(dias, bloques, clases)" class="semana">
+    <!-- Para lectores de pantalla: la misma información en texto (la grilla es solo visual) -->
+    <p class="solo-lector" th:text="${'Días y horas de trabajo: ' + (bloques.isEmpty() ? 'ninguno' : #strings.listJoin(bloques.![@formato.dia(diaSemana()) + ' ' + @formato.hora(horaDesde()) + ' a ' + @formato.hora(horaHasta())], ', '))}"></p>
+    <div class="semana-regla" aria-hidden="true">
+        <span style="top:6.25%">8</span><span style="top:31.25%">12</span>
+        <span style="top:56.25%">16</span><span style="top:81.25%">20</span>
+    </div>
+    <div class="semana-dia" th:each="d : ${dias}" th:data-dia="${d}" aria-hidden="true">
+        <div class="semana-titulo" th:text="${@formato.dia(d).substring(0, 3)}">Lun</div>
+        <div class="semana-cuerpo">
+            <div class="bloque-disponible" th:each="b : ${bloques.?[diaSemana() == #root.d]}"
+                 th:data-desde="${b.horaDesde().toSecondOfDay() / 60}" th:data-hasta="${b.horaHasta().toSecondOfDay() / 60}"
+                 th:style="${'top:' + @formato.arriba(b.horaDesde()) + '%;height:' + @formato.alto(b.horaDesde(), b.horaHasta()) + '%'}"
+                 th:text="${@formato.horaCorta(b.horaDesde()) + '–' + @formato.horaCorta(b.horaHasta())}">8–12</div>
+            <th:block th:if="${clases != null}">
+                <div class="bloque-clase" th:each="c : ${clases.?[diaSemana() == #root.d]}"
+                     th:data-desde="${c.horaInicio().toSecondOfDay() / 60}" th:data-hasta="${c.horaFin().toSecondOfDay() / 60}"
+                     th:style="${'top:' + @formato.arriba(c.horaInicio()) + '%;height:' + @formato.alto(c.horaInicio(), c.horaFin()) + '%'}"
+                     th:text="${@formato.horaCorta(c.horaInicio())}">18</div>
+            </th:block>
+        </div>
+    </div>
+</div>
+
 <!-- El script del filtro instantáneo (static/js/filtros.js). -->
 <script th:fragment="filtros" th:src="@{/js/filtros.js}" defer></script>
 

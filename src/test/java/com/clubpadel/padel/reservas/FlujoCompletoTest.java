@@ -226,4 +226,18 @@ class FlujoCompletoTest {
         assertThatThrownBy(() -> agendaService.asignarProfesor(sinProfe, idProfesor))
                 .hasMessageContaining("ya tiene profesor");
     }
+
+    @Test
+    void crearEnVariosDiasEsTodoONada() {
+        // El profesor trabaja solo los lunes: el martes falla y entonces tampoco se crea el lunes
+        var lunes = new DatosAgenda(idProfesor, DayOfWeek.MONDAY, LocalTime.of(21, 0), LocalTime.of(21, 30), 4, LUNES, null);
+        var martes = new DatosAgenda(idProfesor, DayOfWeek.TUESDAY, LocalTime.of(21, 0), LocalTime.of(21, 30), 4, LUNES, null);
+        assertThatThrownBy(() -> agendaService.crearVarios(java.util.List.of(lunes, martes)))
+                .hasMessageStartingWith("Martes:");
+        assertThat(agendaService.listar())
+                .noneMatch(a -> idProfesor.equals(a.idProfesor()) && a.horaInicio().equals(LocalTime.of(21, 0)));
+
+        // Solo el lunes: se crea
+        assertThat(agendaService.crearVarios(java.util.List.of(lunes))).hasSize(1);
+    }
 }

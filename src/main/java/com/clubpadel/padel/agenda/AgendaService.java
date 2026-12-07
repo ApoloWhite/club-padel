@@ -5,6 +5,9 @@ import com.clubpadel.padel.agenda.internal.AgendaRepository;
 import com.clubpadel.padel.compartido.ReglaNegocioException;
 import com.clubpadel.padel.profesores.ProfesorService;
 import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.format.TextStyle;
+import java.util.Locale;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -50,6 +53,30 @@ public class AgendaService {
             controlarProfesor(d.idProfesor(), nueva);
         }
         return agendas.save(nueva).getIdAgenda();
+    }
+
+    /**
+     * Crea el mismo horario en varios días (por ejemplo lunes, miércoles y viernes a las 18:00).
+     * Todo o nada: si un día no se puede, no se crea ninguno, y el mensaje dice qué día falló.
+     */
+    public List<Long> crearVarios(List<DatosAgenda> horarios) {
+        if (horarios.isEmpty()) {
+            throw new ReglaNegocioException("Elegí al menos un día.");
+        }
+        List<Long> ids = new ArrayList<>();
+        for (DatosAgenda d : horarios) {
+            try {
+                ids.add(crear(d));
+            } catch (ReglaNegocioException e) {
+                throw new ReglaNegocioException(nombreDia(d.diaSemana()) + ": " + e.getMessage());
+            }
+        }
+        return ids;
+    }
+
+    private static String nombreDia(DayOfWeek dia) {
+        String nombre = dia.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es-AR"));
+        return nombre.substring(0, 1).toUpperCase() + nombre.substring(1);
     }
 
     /** Le asigna un profesor a una clase que todavía no tiene. Mismas reglas que al crear. */

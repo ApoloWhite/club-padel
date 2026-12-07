@@ -10,6 +10,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.stream.Collectors;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
 
@@ -92,6 +94,33 @@ public class Formato {
         return (nombreCompleto.contains(",") ? segunda + inicial : inicial + segunda).toUpperCase(ARGENTINA);
     }
 
+
+    // ---------------------------------------------------- grilla semanal (07:00 a 23:00)
+    /** La grilla semanal muestra de PRIMERA_HORA a ULTIMA_HORA. */
+    public static final int PRIMERA_HORA = 7;
+    public static final int ULTIMA_HORA = 23;
+
+    /** Distancia desde arriba de la grilla, en %, para una hora. 07:00 → 0, 23:00 → 100. */
+    public double arriba(LocalTime hora) {
+        int minutos = hora.getHour() * 60 + hora.getMinute() - PRIMERA_HORA * 60;
+        return Math.max(0, Math.min(100, minutos * 100.0 / ((ULTIMA_HORA - PRIMERA_HORA) * 60)));
+    }
+
+    /** Alto, en %, de un bloque de la grilla. */
+    public double alto(LocalTime desde, LocalTime hasta) {
+        return Math.max(0, arriba(hasta) - arriba(desde));
+    }
+
+    /** "8" o "8:30": horas cortas para los bloques chicos de la grilla. */
+    public String horaCorta(LocalTime hora) {
+        return hora.getMinute() == 0 ? String.valueOf(hora.getHour()) : hora(hora).replaceFirst("^0", "");
+    }
+
+    /** [MONDAY, WEDNESDAY, MONDAY] → "Lun, Mié". */
+    public String diasCortos(Collection<DayOfWeek> dias) {
+        return dias.stream().distinct().sorted()
+                .map(d -> dia(d).substring(0, 3)).collect(Collectors.joining(", "));
+    }
 
     public String fecha(LocalDate fecha) {
         return fecha == null ? "" : fecha.format(FECHA);

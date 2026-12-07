@@ -65,23 +65,44 @@
     <th:block th:if="${profesor != null}">
         <h2>Días y horarios de trabajo</h2>
         <div class="tarjeta">
-            <p th:if="${profesor.disponibilidad().isEmpty()}" class="ayuda">Todavía no cargaste horarios. Sin horarios no se le puede asignar una agenda.</p>
-            <div class="clase" th:each="b : ${profesor.disponibilidad()}">
-                <span th:text="${@formato.dia(b.diaSemana()) + ' de ' + @formato.hora(b.horaDesde()) + ' a ' + @formato.hora(b.horaHasta())}">Lunes</span>
-                <form method="post" th:action="@{/admin/profesores/{id}/disponibilidad/quitar(id=${profesor.idProfesor()})}">
+            <p th:if="${profesor.disponibilidad().isEmpty()}" class="aviso">Todavía no cargaste horarios. Sin horarios no se le pueden asignar clases.</p>
+            <!-- La semana como almanaque: de un vistazo se ve cuándo trabaja -->
+            <div th:replace="~{fragmentos :: semana(${dias}, ${profesor.disponibilidad()}, null)}"></div>
+
+            <!-- Cada bloque, con su botón para quitarlo -->
+            <div class="en-linea" style="margin-top:1rem" th:unless="${profesor.disponibilidad().isEmpty()}">
+                <form class="chip-quitar" method="post" th:each="b : ${profesor.disponibilidad()}"
+                      th:action="@{/admin/profesores/{id}/disponibilidad/quitar(id=${profesor.idProfesor()})}">
+                    <span th:text="${@formato.dia(b.diaSemana()).substring(0, 3) + ' ' + @formato.hora(b.horaDesde()) + '–' + @formato.hora(b.horaHasta())}">Lun 08:00–12:00</span>
                     <input type="hidden" name="dia" th:value="${b.diaSemana()}">
-                    <input type="hidden" name="desde" th:value="${b.horaDesde()}">
-                    <button class="boton chico secundario" type="submit">Quitar</button>
+                    <input type="hidden" name="desde" th:value="${@formato.hora(b.horaDesde())}">
+                    <button type="submit"><span aria-hidden="true">×</span><span class="solo-lector" th:text="${'Quitar ' + @formato.dia(b.diaSemana()) + ' ' + @formato.hora(b.horaDesde())}">Quitar</span></button>
                 </form>
             </div>
-            <form class="en-linea" style="margin-top:1rem" method="post"
-                  th:action="@{/admin/profesores/{id}/disponibilidad(id=${profesor.idProfesor()})}">
-                <select name="dia" aria-label="Día" required>
-                    <option th:each="d : ${dias}" th:value="${d}" th:text="${@formato.dia(d)}">Lunes</option>
-                </select>
-                <label for="desde">de</label><input id="desde" name="desde" type="time" required>
-                <label for="hasta">a</label><input id="hasta" name="hasta" type="time" required>
-                <button class="boton" type="submit">Agregar</button>
+
+            <!-- Agregar: varios días de una vez, horas en pasos de media hora -->
+            <h3 style="margin:1.4rem 0 .6rem">Agregar días y horario</h3>
+            <form method="post" th:action="@{/admin/profesores/{id}/disponibilidad(id=${profesor.idProfesor()})}">
+                <div class="chips envolver" style="margin-bottom:.7rem" aria-label="Días">
+                    <label class="chip dia" th:each="d : ${dias}">
+                        <input type="checkbox" name="dias" th:value="${d}">
+                        <span th:text="${@formato.dia(d).substring(0, 3)}">Lun</span>
+                    </label>
+                </div>
+                <div class="en-linea">
+                    <label for="desde">de</label>
+                    <select id="desde" name="desde" required>
+                        <option th:each="h : ${mediasHoras}" th:value="${@formato.hora(h)}" th:text="${@formato.hora(h)}"
+                                th:selected="${h.hour == 8 and h.minute == 0}">08:00</option>
+                    </select>
+                    <label for="hasta">a</label>
+                    <select id="hasta" name="hasta" required>
+                        <option th:each="h : ${mediasHoras}" th:value="${@formato.hora(h)}" th:text="${@formato.hora(h)}"
+                                th:selected="${h.hour == 12 and h.minute == 0}">12:00</option>
+                    </select>
+                    <button class="boton" type="submit">Agregar</button>
+                </div>
+                <p class="ayuda">Ejemplo: marcá Lun a Vie, de 08:00 a 12:00, y tocá Agregar. Si trabaja mañana y tarde, cargá los dos bloques por separado.</p>
             </form>
         </div>
 

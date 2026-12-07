@@ -80,6 +80,16 @@ public class ProfesorService {
         profesor.getDisponibilidad().add(nueva);
     }
 
+    /** El mismo bloque en varios días ("lunes a viernes de 8 a 12"). Si un día falla, no se guarda ninguno. */
+    public void agregarDisponibilidad(Long idProfesor, Collection<DayOfWeek> dias, LocalTime desde, LocalTime hasta) {
+        if (dias == null || dias.isEmpty()) {
+            throw new ReglaNegocioException("Elegí al menos un día.");
+        }
+        for (DayOfWeek dia : dias) {
+            agregarDisponibilidad(idProfesor, dia, desde, hasta);
+        }
+    }
+
     public void quitarDisponibilidad(Long idProfesor, DayOfWeek dia, LocalTime desde) {
         buscar(idProfesor).getDisponibilidad()
                 .removeIf(d -> d.getDiaSemana() == dia && d.getHoraDesde().equals(desde));

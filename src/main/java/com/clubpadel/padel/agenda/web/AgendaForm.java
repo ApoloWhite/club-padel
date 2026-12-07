@@ -3,26 +3,40 @@ package com.clubpadel.padel.agenda.web;
 import com.clubpadel.padel.agenda.DatosAgenda;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 
+/**
+ * Formulario de nuevo horario. En lugar de escribir dos horas, se elige:
+ * los días (uno o varios), la hora y los minutos de inicio, y cuánto dura.
+ * La hora de fin se calcula sola.
+ */
 public class AgendaForm {
 
-    private Long idProfesor;          // opcional: vacío = sin profesor por ahora
+    private Long idProfesor;                       // opcional: vacío = sin profesor por ahora
 
-    @NotNull(message = "Elegí el día.")
-    private DayOfWeek diaSemana;
+    @NotEmpty(message = "Elegí al menos un día.")
+    private List<DayOfWeek> dias = new ArrayList<>();
 
-    @NotNull(message = "Indicá la hora de inicio.")
-    @DateTimeFormat(pattern = "HH:mm")
-    private LocalTime horaInicio;
+    @NotNull(message = "Elegí la hora de inicio.")
+    @Min(value = 6, message = "La hora tiene que estar entre 6 y 23.")
+    @Max(value = 23, message = "La hora tiene que estar entre 6 y 23.")
+    private Integer hora;
 
-    @NotNull(message = "Indicá la hora de fin.")
-    @DateTimeFormat(pattern = "HH:mm")
-    private LocalTime horaFin;
+    @NotNull
+    @Min(0) @Max(59)
+    private Integer minutos = 0;
+
+    @NotNull(message = "Elegí cuánto dura.")
+    @Min(value = 30, message = "Dura al menos 30 minutos.")
+    @Max(value = 240, message = "Dura como máximo 4 horas.")
+    private Integer duracion = 90;                 // en minutos
 
     @NotNull(message = "Indicá el cupo.")
     @Min(value = 1, message = "Al menos 1 lugar.")
@@ -36,18 +50,36 @@ public class AgendaForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaHasta;
 
-    public DatosAgenda aDatos() {
-        return new DatosAgenda(idProfesor, diaSemana, horaInicio, horaFin, cupo, fechaDesde, fechaHasta);
+    /** ¿Termina el mismo día? 23:00 + 90 minutos pasaría la medianoche. */
+    public boolean terminaAntesDeMedianoche() {
+        return hora == null || minutos == null || duracion == null || hora * 60 + minutos + duracion < 24 * 60;
+    }
+
+    public LocalTime horaInicio() {
+        return LocalTime.of(hora, minutos);
+    }
+
+    public LocalTime horaFin() {
+        return horaInicio().plusMinutes(duracion);
+    }
+
+    /** Un horario por cada día elegido. */
+    public List<DatosAgenda> aDatos() {
+        return dias.stream().distinct().sorted()
+                .map(dia -> new DatosAgenda(idProfesor, dia, horaInicio(), horaFin(), cupo, fechaDesde, fechaHasta))
+                .toList();
     }
 
     public Long getIdProfesor() { return idProfesor; }
     public void setIdProfesor(Long idProfesor) { this.idProfesor = idProfesor; }
-    public DayOfWeek getDiaSemana() { return diaSemana; }
-    public void setDiaSemana(DayOfWeek diaSemana) { this.diaSemana = diaSemana; }
-    public LocalTime getHoraInicio() { return horaInicio; }
-    public void setHoraInicio(LocalTime horaInicio) { this.horaInicio = horaInicio; }
-    public LocalTime getHoraFin() { return horaFin; }
-    public void setHoraFin(LocalTime horaFin) { this.horaFin = horaFin; }
+    public List<DayOfWeek> getDias() { return dias; }
+    public void setDias(List<DayOfWeek> dias) { this.dias = dias; }
+    public Integer getHora() { return hora; }
+    public void setHora(Integer hora) { this.hora = hora; }
+    public Integer getMinutos() { return minutos; }
+    public void setMinutos(Integer minutos) { this.minutos = minutos; }
+    public Integer getDuracion() { return duracion; }
+    public void setDuracion(Integer duracion) { this.duracion = duracion; }
     public Integer getCupo() { return cupo; }
     public void setCupo(Integer cupo) { this.cupo = cupo; }
     public LocalDate getFechaDesde() { return fechaDesde; }
