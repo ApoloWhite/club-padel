@@ -77,6 +77,18 @@ public class Agenda {
         this.idProfesor = idProfesor;
     }
 
+    /** Cambia el horario. Las reglas (reservas, profesor) las controla AgendaService antes de llamar. */
+    public void modificar(Long idProfesor, DayOfWeek diaSemana, LocalTime horaInicio, LocalTime horaFin, int cupo,
+                          LocalDate fechaDesde, LocalDate fechaHasta) {
+        this.idProfesor = idProfesor;
+        this.diaSemana = diaSemana;
+        this.horaInicio = horaInicio;
+        this.horaFin = horaFin;
+        this.cupo = cupo;
+        this.fechaDesde = fechaDesde;
+        this.fechaHasta = fechaHasta;
+    }
+
     /** Termina la agenda: desde esa fecha ya no hay clases. */
     public void finalizar(LocalDate ultimaFecha) {
         this.fechaHasta = ultimaFecha;

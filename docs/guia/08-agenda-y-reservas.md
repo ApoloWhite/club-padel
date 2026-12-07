@@ -122,9 +122,38 @@ public void finalizar(Long idAgenda, LocalDate ultimaFecha) {
 ```
 Las agendas no se borran, porque tienen reservas en su historial. Se **finalizan**.
 
+### Editar un horario sin romper las reservas
+
+`AgendaService.editar(idAgenda, datos)` cambia una agenda que ya existe. El problema: la agenda **no puede preguntarle al módulo reservas** cuántos socios hay anotados, porque `reservas` ya usa `agenda` y se formaría un ciclo (Spring Modulith lo detecta y `ModularidadTest` falla).
+
+La solución es la **inversión de dependencias**: la agenda declara **qué necesita** con una interfaz en su API…
+```java
+// agenda/ReservasDeLaAgenda.java
+public interface ReservasDeLaAgenda {
+    Map<LocalDate, Long> anotadosPorFecha(Long idAgenda, LocalDate desde);
+}
+```
+…y el módulo reservas la **implementa** (`reservas/internal/AnotadosDeLaAgenda.java`). Spring encuentra esa clase y se la pasa a `AgendaService` en el constructor. La dependencia sigue yendo de reservas hacia agenda: no hay ciclo.
+
+Con eso, `editar` aplica tres reglas solo si hay anotados de hoy en adelante:
+```java
+if (d.diaSemana() != agenda.getDiaSemana())  → "no se puede cambiar el día"
+if (d.cupo() < maximo)                       → "el cupo no puede ser menor que …"
+if (alguna fecha con anotados queda fuera)   → "usá Finalizar"
+```
+Después cambia la entidad y, si hay profesor, controla su disponibilidad y que no se superponga. Al controlar la superposición **se excluye la propia agenda**, porque si no, chocaría consigo misma:
+```java
+.filter(otra -> !Objects.equals(otra.getIdAgenda(), agenda.getIdAgenda()))
+```
+Si el control del profesor falla **después** de haber cambiado la entidad, no queda nada a medias: la excepción deshace la transacción entera. La prueba `editarUnHorarioCuidaALosAnotados` lo comprueba.
+
+**Un límite a conocer:** las clases ya pasadas no guardan su hora propia: se calculan desde la agenda. Si cambiás la hora, el historial de los socios muestra la hora nueva también en las clases viejas.
+
+En la web, el mismo `agenda/form.html` sirve para crear y editar (como el de socios). La variable `idEditando` decide el título, la dirección del formulario y si los días son casillas (varios) o botones de opción (uno solo).
+
 `porIds(...)` devuelve agendas aunque estén finalizadas. El historial de un socio necesita la hora de clases viejas.
 
-`AgendaForm` usa `@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)`, porque `<input type="date">` envía `2026-12-07`, y `@DateTimeFormat(pattern = "HH:mm")` para las horas.
+`AgendaForm` usa `@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)`, porque `<input type="date">` envía `2026-12-07`. La hora no se escribe: llegan tres números (`hora`, `minutos` y `duracion`) y `horaInicio()` / `horaFin()` arman las `LocalTime`. `AgendaForm.desde(agenda)` hace el camino inverso para cargar el formulario al editar.
 
 ## 8.2 Módulo `reservas`: donde todo se junta
 

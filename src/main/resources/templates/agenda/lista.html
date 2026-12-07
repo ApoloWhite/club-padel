@@ -29,7 +29,7 @@
         </div>
         <div class="tabla-scroll">
         <table>
-            <thead><tr><th>Día</th><th>Horario</th><th>Profesor</th><th class="num">Cupo</th><th>Vigencia</th><th>Finalizar</th></tr></thead>
+            <thead><tr><th>Día</th><th>Horario</th><th>Profesor</th><th class="num">Cupo</th><th>Vigencia</th><th>Acciones</th></tr></thead>
             <tbody>
             <tr th:each="a : ${agendas}" data-item
                 th:data-dia="${a.diaSemana()}" th:data-profesor="${a.tieneProfesor() ? a.idProfesor() : 'sin'}" th:data-turno="${a.horaInicio().hour < 13 ? 'manana' : (a.horaInicio().hour < 19 ? 'tarde' : 'noche')}">
@@ -54,6 +54,8 @@
                     <div class="ayuda" th:text="${a.fechaHasta() != null ? 'hasta ' + @formato.fecha(a.fechaHasta()) : 'sin fecha de fin'}">sin fin</div>
                 </td>
                 <td>
+                    <a class="boton chico secundario" th:href="@{/admin/agenda/{id}/editar(id=${a.idAgenda()})}"
+                       th:if="${a.fechaHasta() == null or !a.fechaHasta().isBefore(hoy)}">Editar</a>
                     <form class="en-linea" method="post" th:action="@{/admin/agenda/{id}/finalizar(id=${a.idAgenda()})}"
                           th:if="${a.fechaHasta() == null or !a.fechaHasta().isBefore(hoy)}"
                           data-confirmar="Las reservas posteriores se cancelan y se devuelven sus pases. ¿Finalizar?">

@@ -365,3 +365,6 @@ details.canceladas { margin-top: 1rem; }
 details.canceladas summary { cursor: pointer; }
 .reserva.cancelada { opacity: .6; }
 .reserva.cancelada .hora { text-decoration: line-through; }
+
+/* ---------- 17. Agenda: al editar una clase con anotados, los otros días quedan bloqueados */
+.chip input:disabled + span { opacity: .35; cursor: not-allowed; text-decoration: line-through; }

@@ -76,7 +76,7 @@ Hacelo **en este orden**, porque cada paso necesita el anterior:
 Se completa en pasos, tocando opciones en vez de escribir:
 1. **¿Qué días?** Marcá uno o varios: Lun, Mié y Vie crea los tres horarios de una vez.
 2. **¿A qué hora empieza?** Tocá la hora (7 a 22) y los minutos (:00, :15, :30 o :45).
-3. **¿Cuánto dura?** 1 hora, 1 h 30 o 2 horas. La hora de fin se calcula sola, y arriba ves el resumen, por ejemplo "Lun, Mié, Vie · 18:00 a 19:30".
+3. **¿Cuánto dura?** 45 minutos, 1 hora, 1 h 30 o 2 horas. La hora de fin se calcula sola, y arriba ves el resumen, por ejemplo "Lun, Mié, Vie · 18:00 a 19:30".
 4. Cupo (cuántos alumnos) y desde qué fecha.
 5. **Profesor:** al elegirlo aparece **su semana**, con sus horarios de trabajo, las clases que ya tiene y la clase nueva marcada. Si no entra, te avisa antes de guardar, por ejemplo: "Lucía Gómez no trabaja el domingo de 10:00 a 11:30".
 - El **profesor es opcional**. Si todavía no sabés quién la da, dejá "Sin profesor por ahora". Los socios pueden reservarla igual y ven "Profesor a confirmar".
@@ -85,6 +85,15 @@ Se completa en pasos, tocando opciones en vez de escribir:
 - Si elegís profesor (al crear o al asignar), el sistema no te deja:
   - poner una clase fuera del horario de trabajo del profesor;
   - pisar otra clase del mismo profesor.
+
+**Para cambiar un horario**, tocá **Editar** en su fila de la agenda. Es la misma pantalla que para crearlo, con todo ya cargado: cambiás la hora, la duración, el cupo, las fechas o el profesor, y **Guardar cambios**.
+- **Si la clase no tiene socios anotados** de hoy en adelante, podés cambiar todo, hasta el día.
+- **Si tiene socios anotados**, arriba aparece un aviso amarillo con cuántos son:
+  - mantienen su lugar con el horario nuevo, así que **avisales del cambio**;
+  - **el día no se puede cambiar** (los otros días aparecen tachados): sus reservas quedarían en un día sin clase. Para eso, finalizá la clase y creá otra;
+  - el cupo no puede quedar por debajo de los que ya están anotados en una clase;
+  - las fechas no pueden dejar afuera una clase con anotados.
+- Al editar se cambia **un** horario. Para sumar días, creá un horario nuevo (ahí sí podés marcar varios).
 
 Para dejar de dar un horario, usá **Finalizar** con la fecha de la última clase. Las reservas posteriores se cancelan solas y a los socios **se les devuelve el pase**.
 

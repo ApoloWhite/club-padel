@@ -239,4 +239,43 @@ class FlujoCompletoTest {
         // Solo el lunes: se crea
         assertThat(agendaService.crearVarios(java.util.List.of(lunes))).hasSize(1);
     }
+
+    @Test
+    void editarUnHorarioCuidaALosAnotados() {
+        RELOJ.poner(LUNES.atTime(6, 0));
+        var lunes7 = new DatosAgenda(null, DayOfWeek.MONDAY, LocalTime.of(7, 0), LocalTime.of(8, 0), 4, LUNES, null);
+        Long clase = agendaService.crear(lunes7);
+
+        // Sin anotados se puede cambiar todo, hasta el día
+        assertThat(agendaService.editar(clase, new DatosAgenda(null, DayOfWeek.TUESDAY, LocalTime.of(7, 0),
+                LocalTime.of(8, 30), 4, LUNES, null))).isZero();
+        agendaService.editar(clase, lunes7);
+
+        // Se anotan dos socios en la clase del lunes
+        for (String dni : new String[] {"50000001", "50000002"}) {
+            Long socio = nuevoSocio(dni);
+            cobroService.registrarCompra(socio, codigoPlan, 1, MedioPago.EFECTIVO, idAdmin);
+            reservaService.reservar(socio, clase, LUNES);
+        }
+
+        // Con anotados: ni otro día, ni menos cupo que los anotados, ni dejarlos fuera de las fechas
+        assertThatThrownBy(() -> agendaService.editar(clase, new DatosAgenda(null, DayOfWeek.TUESDAY,
+                LocalTime.of(7, 0), LocalTime.of(8, 0), 4, LUNES, null))).hasMessageContaining("no se puede cambiar el día");
+        assertThatThrownBy(() -> agendaService.editar(clase, new DatosAgenda(null, DayOfWeek.MONDAY,
+                LocalTime.of(7, 0), LocalTime.of(8, 0), 1, LUNES, null))).hasMessageContaining("no puede ser menor que 2");
+        assertThatThrownBy(() -> agendaService.editar(clase, new DatosAgenda(null, DayOfWeek.MONDAY,
+                LocalTime.of(7, 0), LocalTime.of(8, 0), 4, LUNES.plusDays(7), null))).hasMessageContaining("fuera de las fechas");
+
+        // La hora sí se puede cambiar: los dos mantienen su lugar
+        assertThat(agendaService.editar(clase, new DatosAgenda(null, DayOfWeek.MONDAY, LocalTime.of(7, 30),
+                LocalTime.of(8, 30), 3, LUNES, null))).isEqualTo(2);
+        assertThat(agendaService.porId(clase).orElseThrow().horaInicio()).isEqualTo(LocalTime.of(7, 30));
+        assertThat(reservaService.clasesConAnotados(LUNES, null))
+                .anyMatch(c -> c.clase().idAgenda().equals(clase) && c.ocupados() == 2);
+
+        // Un profesor fuera de su horario de trabajo (8 a 23): se rechaza y NO queda nada a medias
+        assertThatThrownBy(() -> agendaService.editar(clase, new DatosAgenda(idProfesor, DayOfWeek.MONDAY,
+                LocalTime.of(7, 30), LocalTime.of(8, 30), 3, LUNES, null))).hasMessageContaining("disponibilidad");
+        assertThat(agendaService.porId(clase).orElseThrow().tieneProfesor()).isFalse();
+    }
 }

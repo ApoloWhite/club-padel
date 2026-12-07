@@ -1,26 +1,36 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos :: head('Nuevo horario')}"></head>
+<head th:replace="~{fragmentos :: head(${idEditando == null ? 'Nuevo horario' : 'Editar horario'})}"></head>
 <body>
 <header th:replace="~{fragmentos :: encabezado}"></header>
 <main class="contenido">
     <div class="cabecera">
         <div>
-            <h1>Nuevo horario de clase</h1>
-            <p>Se repite todas las semanas. Podés crearlo en varios días a la vez.</p>
+            <h1 th:text="${idEditando == null ? 'Nuevo horario de clase' : 'Editar horario de clase'}">Nuevo horario de clase</h1>
+            <p th:text="${idEditando == null ? 'Se repite todas las semanas. Podés crearlo en varios días a la vez.' : 'Cambiá lo que necesites: la hora, cuánto dura, el cupo, las fechas o el profesor.'}">Se repite todas las semanas.</p>
         </div>
     </div>
 
-    <form class="formulario-agenda" method="post" th:action="@{/admin/agenda/nueva}" th:object="${form}" id="form-agenda">
+    <form class="formulario-agenda" method="post" th:object="${form}" id="form-agenda"
+          th:action="${idEditando == null} ? @{/admin/agenda/nueva} : @{/admin/agenda/{id}/editar(id=${idEditando})}"
+          th:data-etiqueta="${idEditando == null ? 'Nueva' : 'Esta'}">
         <div th:replace="~{fragmentos :: errores-globales}"></div>
+        <!-- Al editar una clase con socios anotados: avisar qué pasa con ellos -->
+        <div class="aviso" th:if="${anotados > 0}">
+            <svg th:replace="~{fragmentos :: icono('alerta')}"></svg>
+            <p th:text="${'Esta clase tiene ' + anotados + (anotados == 1 ? ' socio anotado' : ' socios anotados') + ' de hoy en adelante. Mantienen su lugar con el horario nuevo (avisales del cambio). El día no se puede cambiar: para eso, finalizá esta clase y creá otra.'}">Tiene socios anotados.</p>
+        </div>
         <div class="dos-columnas">
             <section class="tarjeta">
                 <!-- 1. Días: se puede marcar más de uno -->
                 <fieldset class="paso">
-                    <legend class="titulo-paso">1. ¿Qué días? <small>(uno o varios)</small></legend>
+                    <legend class="titulo-paso" th:if="${idEditando == null}">1. ¿Qué días? <small>(uno o varios)</small></legend>
+                    <legend class="titulo-paso" th:unless="${idEditando == null}">1. ¿Qué día?</legend>
                     <div class="chips envolver">
                         <label class="chip dia" th:each="d : ${dias}">
-                            <input type="checkbox" name="dias" th:value="${d}" th:checked="${form.dias.contains(d)}">
+                            <!-- Al crear: casillas (varios días). Al editar: un solo día; si hay anotados, no se puede cambiar. -->
+                            <input th:type="${idEditando == null ? 'checkbox' : 'radio'}" name="dias" th:value="${d}"
+                                   th:checked="${form.dias.contains(d)}" th:disabled="${anotados > 0 and !form.dias.contains(d)}">
                             <span th:text="${@formato.dia(d).substring(0, 3)}">Lun</span>
                         </label>
                     </div>
@@ -37,9 +47,9 @@
                         </label>
                     </div>
                     <div class="chips envolver" role="radiogroup" aria-label="Minutos" style="margin-top:.5rem">
-                        <label class="chip" th:each="m : ${ {0, 15, 30, 45} }">
-                            <input type="radio" name="minutos" th:value="${m}" th:checked="${form.minutos == m}">
-                            <span th:text="${m == 0 ? ':00' : ':' + m}">:00</span>
+                        <label class="chip" th:each="o : ${minutosOpciones}">
+                            <input type="radio" name="minutos" th:value="${o.valor()}" th:checked="${form.minutos == o.valor()}">
+                            <span th:text="${o.texto()}">:00</span>
                         </label>
                     </div>
                     <div class="error-campo" th:errors="*{hora}"></div>
@@ -49,9 +59,9 @@
                 <fieldset class="paso">
                     <legend class="titulo-paso">3. ¿Cuánto dura?</legend>
                     <div class="chips envolver" role="radiogroup" aria-label="Duración">
-                        <label class="chip" th:each="m : ${ {60, 90, 120} }">
-                            <input type="radio" name="duracion" th:value="${m}" th:checked="${form.duracion == m}">
-                            <span th:text="${m == 60 ? '1 hora' : (m == 90 ? '1 h 30' : '2 horas')}">1 h 30</span>
+                        <label class="chip" th:each="o : ${duraciones}">
+                            <input type="radio" name="duracion" th:value="${o.valor()}" th:checked="${form.duracion == o.valor()}">
+                            <span th:text="${o.texto()}">1 h 30</span>
                         </label>
                     </div>
                     <div class="error-campo" th:errors="*{duracion}"></div>
@@ -101,7 +111,7 @@
                     <div class="leyenda">
                         <span><i class="l-disp"></i>Trabaja</span>
                         <span><i class="l-clase"></i>Ya tiene clase</span>
-                        <span><i class="l-nueva"></i>La clase nueva</span>
+                        <span><i class="l-nueva"></i><th:block th:text="${idEditando == null ? 'La clase nueva' : 'Así queda esta clase'}">La clase nueva</th:block></span>
                     </div>
                 </div>
                 <div class="aviso" id="aviso-profesor" hidden><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><p></p></div>
@@ -111,7 +121,7 @@
         </div>
 
         <div class="en-linea" style="margin-top:.5rem">
-            <button class="boton" type="submit">Crear horario</button>
+            <button class="boton" type="submit" th:text="${idEditando == null ? 'Crear horario' : 'Guardar cambios'}">Crear horario</button>
             <a class="boton secundario" th:href="@{/admin/agenda}">Volver</a>
         </div>
     </form>

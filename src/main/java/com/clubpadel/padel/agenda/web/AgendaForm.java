@@ -1,11 +1,13 @@
 package com.clubpadel.padel.agenda.web;
 
+import com.clubpadel.padel.agenda.AgendaDatos;
 import com.clubpadel.padel.agenda.DatosAgenda;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -13,7 +15,7 @@ import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
- * Formulario de nuevo horario. En lugar de escribir dos horas, se elige:
+ * Formulario para crear o editar un horario. En lugar de escribir dos horas, se elige:
  * los días (uno o varios), la hora y los minutos de inicio, y cuánto dura.
  * La hora de fin se calcula sola.
  */
@@ -61,6 +63,25 @@ public class AgendaForm {
 
     public LocalTime horaFin() {
         return horaInicio().plusMinutes(duracion);
+    }
+
+    /** Carga el formulario con un horario que ya existe, para editarlo. */
+    public static AgendaForm desde(AgendaDatos a) {
+        AgendaForm f = new AgendaForm();
+        f.idProfesor = a.idProfesor();
+        f.dias = new ArrayList<>(List.of(a.diaSemana()));
+        f.hora = a.horaInicio().getHour();
+        f.minutos = a.horaInicio().getMinute();
+        f.duracion = (int) Duration.between(a.horaInicio(), a.horaFin()).toMinutes();
+        f.cupo = a.cupo();
+        f.fechaDesde = a.fechaDesde();
+        f.fechaHasta = a.fechaHasta();
+        return f;
+    }
+
+    /** Al editar se cambia un solo horario: el del primer (y único) día elegido. */
+    public DatosAgenda aDatosDeUnDia() {
+        return new DatosAgenda(idProfesor, dias.getFirst(), horaInicio(), horaFin(), cupo, fechaDesde, fechaHasta);
     }
 
     /** Un horario por cada día elegido. */

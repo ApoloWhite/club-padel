@@ -59,7 +59,7 @@
             nuevo.className = 'bloque-nuevo' + (!trabaja || choca ? ' mal' : '');
             nuevo.style.top = pct(h.inicio) + '%';
             nuevo.style.height = (pct(h.fin) - pct(h.inicio)) + '%';
-            nuevo.textContent = 'Nueva';
+            nuevo.textContent = form.dataset.etiqueta || 'Nueva';
             col.appendChild(nuevo);
         }
         const nombre = semana.dataset.nombre;

@@ -31,6 +31,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     List<Reserva> findByIdPlanActualAndEstado(Long idPlanActual, EstadoReserva estado);
 
+    List<Reserva> findByIdAgendaAndFechaClaseGreaterThanEqualAndEstadoNot(Long idAgenda, LocalDate desde,
+                                                                         EstadoReserva estado);
+
     List<Reserva> findByIdAgendaAndFechaClaseAfterAndEstado(Long idAgenda, LocalDate fecha, EstadoReserva estado);
 
     /**
